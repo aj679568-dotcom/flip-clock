@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="翻頁時鐘">
 <meta name="theme-color" content="#05080e">
-<meta name="app-version" content="2026-12-28.9">
+<meta name="app-version" content="2026-12-29.1">
 <meta http-equiv="Cache-Control" content="no-cache">
 <link rel="preconnect" href="https://m701.music.126.net" crossorigin>
 <link rel="preconnect" href="https://p1.music.126.net" crossorigin>
@@ -657,6 +657,7 @@ body.fluid .flip,body.fluid #npCover{box-shadow:0 8px 22px rgba(0,0,0,.35)}
                 <input class="ne-input" id="neCaptcha" type="text" inputmode="numeric" autocomplete="one-time-code" placeholder="驗證碼">
                 <button class="ne-btn glass" id="neSendCaptcha">傳送驗證碼</button>
               </div>
+              <p style="margin:8px 2px 0;font-size:13px;opacity:.65">重傳後舊驗證碼失效，請用最新一則；網易雲伺服器仍可能限制頻率。</p>
             </div>
             <div class="ne-msg" id="neSmsMsg" role="status"></div>
             <button class="ne-btn primary" id="neSmsLoginBtn" style="width:100%">登入</button>
@@ -1136,7 +1137,7 @@ const NE={
   actualQuality:null,retriedSeq:0,preloadedFor:0,
   srcForId:0,srcSeq:0,srcDead:false,lastFailSeq:0,
   lyrics:[],lyricForId:0,lyricIdx:-1,
-  qrKey:"",qrTimer:null,captchaTimer:null,booted:false,booting:false,
+  qrKey:"",qrTimer:null,booted:false,booting:false,
   captchaFor:null,smsBusy:false,anon:neStore.get("flipclock.netease.anon")
 };
 try{
@@ -1254,7 +1255,7 @@ function neBody(data,opts){
     const raw=String(b.message||b.msg||"");
     let m;
     if(/验证码|驗證碼|captcha/i.test(raw)||Number(b.code)===502)
-      m="驗證碼錯誤或已過期：請輸入最新一則簡訊的驗證碼（重傳後舊碼失效），或等 60 秒後重新傳送。";
+      m="驗證碼錯誤或已過期：請輸入最新一則簡訊的驗證碼（重傳後舊碼失效），或重新傳送。";
     else if(Number(b.code)===400)
       m="請求參數被網易雲拒絕，請確認國碼與手機號碼格式。";
     else
@@ -1400,17 +1401,10 @@ $("#neSendCaptcha").onclick=async()=>{
     neBody(await neApi("captcha_sent",{phone,ctcode:ct},{noCookie:true}),{detail:true});
     NE.captchaFor={phone,ct};
     neMsg(msg,"驗證碼已傳送，請查看簡訊。","ok");
-    let left=60;
-    btn.textContent=left+" 秒後重傳";
-    clearInterval(NE.captchaTimer);
-    NE.captchaTimer=setInterval(()=>{
-      left--;
-      if(left<=0){clearInterval(NE.captchaTimer);btn.disabled=false;btn.textContent="傳送驗證碼";}
-      else btn.textContent=left+" 秒後重傳";
-    },1000);
+    btn.disabled=false;btn.textContent="重新傳送";
     NE.smsBusy=false;
   }catch(e){
-    btn.disabled=false;btn.textContent="傳送驗證碼";
+    btn.disabled=false;btn.textContent=NE.captchaFor?"重新傳送":"傳送驗證碼";
     NE.smsBusy=false;
     if(!neSuggestQr(e,msg)&&!neHandleAuthError(e))neMsg(msg,e.message||"驗證碼傳送失敗，請確認號碼與國碼。","err");
   }
@@ -2643,7 +2637,7 @@ setInterval(tickClock,250);
 
 
 /* ---------- auto-update check (iOS home-screen cache) ---------- */
-const APP_VERSION='2026-12-28.9';
+const APP_VERSION='2026-12-29.1';
 (function(){
   const FLAG='flipclock.updateReloadedFor';
   function flagGet(){try{return sessionStorage.getItem(FLAG);}catch(e){return null;}}
