@@ -39,6 +39,7 @@ const { loadNeapiKey } = require(`${PKG}/util/neapiKey`)
 // Serverless has no startup hook, so do the same lazily, once per instance,
 // before the first real action. Each step is best-effort like upstream.
 let initPromise = null
+let anonymousTokenValue = ''
 function ensureInit() {
   if (!initPromise) {
     initPromise = (async () => {
@@ -47,6 +48,7 @@ function ensureInit() {
         const res = await registerAnonimous({}, request)
         const cookieObj = cookieToJson((res.body && res.body.cookie) || '')
         if (cookieObj.MUSIC_A) {
+          anonymousTokenValue = cookieObj.MUSIC_A
           fs.writeFileSync(anonymousTokenPath, cookieObj.MUSIC_A, 'utf8')
         }
       } catch (err) {
@@ -225,6 +227,73 @@ function httpError(status, code) {
   return err
 }
 
+// The phone owns a persistent client identity. Serverless instances each
+// have their own random WNMCID / empty cached anonymous token / undefined
+// global.deviceId, so without this, captcha_sent and login_cellphone can
+// reach NetEase as different devices and the (correct) captcha is rejected
+// intermittently. Inject the phone's identity into the cookie object, which
+// util/request prefers over its per-instance globals.
+const LOGIN_ACTIONS = new Set([
+  'captcha_sent',
+  'login_cellphone',
+  'login_qr_key',
+  'login_qr_create',
+  'login_qr_check',
+])
+function sanitizeIdentity(raw) {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null
+  const id = {}
+  if (typeof raw.deviceId === 'string' && /^[0-9a-f]{52}$/.test(raw.deviceId))
+    id.deviceId = raw.deviceId
+  if (typeof raw.nuid === 'string' && /^[0-9a-f]{32}$/.test(raw.nuid))
+    id.nuid = raw.nuid
+  if (
+    typeof raw.wnmcid === 'string' &&
+    /^[a-z]{6}\.\d{10,}\.01\.0$/.test(raw.wnmcid)
+  )
+    id.wnmcid = raw.wnmcid
+  if (Number.isFinite(raw.nnidAt) && raw.nnidAt > 0) id.nnidAt = raw.nnidAt
+  if (
+    typeof raw.musicA === 'string' &&
+    raw.musicA.length >= 8 &&
+    raw.musicA.length <= 512 &&
+    /^[A-Za-z0-9_\-+/=.]+$/.test(raw.musicA)
+  )
+    id.musicA = raw.musicA
+  return id.deviceId ? id : null
+}
+function applyIdentity(query, identity, action) {
+  if (!identity) return query
+  const cookie =
+    query.cookie && typeof query.cookie === 'object' ? { ...query.cookie } : {}
+  cookie.deviceId = identity.deviceId
+  if (identity.nuid) {
+    cookie._ntes_nuid = identity.nuid
+    cookie._ntes_nnid = `${identity.nuid},${identity.nnidAt || 1700000000000}`
+  }
+  if (identity.wnmcid) cookie.WNMCID = identity.wnmcid
+  // One consistent client profile for every request (matches osMap.pc).
+  cookie.os = cookie.os || 'pc'
+  cookie.appver = cookie.appver || '3.1.17.204416'
+  cookie.osver =
+    cookie.osver || 'Microsoft-Windows-10-Professional-build-19045-64bit'
+  cookie.channel = cookie.channel || 'netease'
+  if (!cookie.MUSIC_U) {
+    // Prefer the anonymous token the phone captured at captcha time so the
+    // login request presents the same MUSIC_A; fall back to this
+    // instance's token (request.js cached the token file as '' at load).
+    const musicA = identity.musicA || anonymousTokenValue
+    if (musicA) cookie.MUSIC_A = musicA
+  }
+  query.cookie = cookie
+  if (LOGIN_ACTIONS.has(action)) {
+    // Never randomize IP identity on login actions.
+    delete query.realIP
+    delete query.randomCNIP
+  }
+  return query
+}
+
 module.exports = async (req, res) => {
   applyCors(req, res)
 
@@ -300,6 +369,8 @@ module.exports = async (req, res) => {
     query.cookie = cookieToJson(cookie)
   }
 
+  const identity = sanitizeIdentity(payload.identity)
+
   if (action === 'song_url_v1') {
     if (!query.level) query.level = 'exhigh'
     // Deployed overseas, NetEase may refuse playback URLs for foreign IPs.
@@ -312,6 +383,7 @@ module.exports = async (req, res) => {
 
   try {
     await ensureInit()
+    applyIdentity(query, identity, action)
     const result = await spec.mod(query, request)
     const status = (result && result.status) || 200
     const body = (result && result.body) || {}
@@ -321,6 +393,12 @@ module.exports = async (req, res) => {
       (body && typeof body.cookie === 'string' && body.cookie) ||
       ''
     if (outCookie) out.cookie = outCookie
+    if (
+      (action === 'captcha_sent' || action === 'login_qr_key') &&
+      anonymousTokenValue &&
+      !(identity && identity.musicA)
+    )
+      out.anon = anonymousTokenValue
     sendJson(res, 200, out)
   } catch (err) {
     // Upstream modules sometimes throw { status, body }. Pass the body
@@ -333,3 +411,5 @@ module.exports = async (req, res) => {
     sendJson(res, 502, { ok: false, error: 'upstream_error' })
   }
 }
+
+module.exports._test = { sanitizeIdentity, applyIdentity }

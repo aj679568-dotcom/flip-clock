@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="翻頁時鐘">
 <meta name="theme-color" content="#05080e">
-<meta name="app-version" content="2026-12-28.8">
+<meta name="app-version" content="2026-12-28.9">
 <meta http-equiv="Cache-Control" content="no-cache">
 <link rel="preconnect" href="https://m701.music.126.net" crossorigin>
 <link rel="preconnect" href="https://p1.music.126.net" crossorigin>
@@ -1136,7 +1136,8 @@ const NE={
   actualQuality:null,retriedSeq:0,preloadedFor:0,
   srcForId:0,srcSeq:0,srcDead:false,lastFailSeq:0,
   lyrics:[],lyricForId:0,lyricIdx:-1,
-  qrKey:"",qrTimer:null,captchaTimer:null,booted:false,booting:false
+  qrKey:"",qrTimer:null,captchaTimer:null,booted:false,booting:false,
+  captchaFor:null,smsBusy:false,anon:neStore.get("flipclock.netease.anon")
 };
 try{
   const p=JSON.parse(neStore.get(NE_LS.prefs)||"{}");
@@ -1144,6 +1145,28 @@ try{
   if(["off","all","one"].includes(p.repeat))NE.repeat=p.repeat;
 }catch(e){}
 function neSavePrefs(){neStore.set(NE_LS.prefs,JSON.stringify({shuffle:NE.shuffle,repeat:NE.repeat}));}
+/* Persistent client identity: NetEase binds SMS captcha to device/IP-ish
+   signals. The backend is serverless (many instances, each with its own
+   random ids), so the phone owns a stable identity and sends it with every
+   request; captcha_sent and login_cellphone then look like one device. */
+function neRandHex(n){
+  const a=new Uint8Array(Math.ceil(n/2));
+  (window.crypto||{}).getRandomValues?a&&crypto.getRandomValues(a):a.forEach((_,i)=>a[i]=Math.random()*256);
+  return Array.from(a,x=>x.toString(16).padStart(2,"0")).join("").slice(0,n);
+}
+function neIdentity(){
+  let id=null;
+  try{id=JSON.parse(neStore.get("flipclock.netease.identity")||"null");}catch(e){}
+  if(!id||!/^[0-9a-f]{52}$/.test(id.deviceId||"")||!/^[0-9a-f]{32}$/.test(id.nuid||"")){
+    id={deviceId:neRandHex(52),nuid:neRandHex(32),
+        wnmcid:neRandHex(6).replace(/[0-9]/g,c=>"abcdef"[+c%6])+"."+Date.now()+".01.0",
+        nnidAt:Date.now()};
+    neStore.set("flipclock.netease.identity",JSON.stringify(id));
+  }
+  const out={deviceId:id.deviceId,nuid:id.nuid,wnmcid:id.wnmcid,nnidAt:id.nnidAt};
+  if(NE.anon)out.musicA=NE.anon;
+  return out;
+}
 const neAudio=new Audio();
 neAudio.preload="auto";
 neAudio.volume=1; /* direct output, no WebAudio processing */
@@ -1183,7 +1206,7 @@ async function neApiOnce(action,params,opts){
     res=await fetch(NE.apiBase,{
       method:"POST",
       headers:{"content-type":"application/json","x-api-token":NE.token},
-      body:JSON.stringify({action,params:params||{},
+      body:JSON.stringify({action,params:params||{},identity:neIdentity(),
         cookie:opts&&opts.noCookie?"":NE.cookie}),
       signal:ctrl.signal
     });
@@ -1202,6 +1225,9 @@ async function neApiOnce(action,params,opts){
   if(data.error==="unauthorized")
     throw new NeError("unauthorized","API 密碼錯誤，請確認 Vercel 的 API_TOKEN 設定。");
   if(data.error)throw new NeError("upstream","後端錯誤："+data.error);
+  if(data.anon&&typeof data.anon==="string"&&data.anon!==NE.anon){
+    NE.anon=data.anon;neStore.set("flipclock.netease.anon",data.anon);
+  }
   return data; /* {ok,status,body,cookie?} */
 }
 async function neApi(action,params,opts){
@@ -1220,13 +1246,21 @@ const NE_RISK_MSG="網易雲要求額外驗證，簡訊登入暫時被擋，請�
 function neIsRiskError(e){
   return !!(e&&e.body&&NE_RISK_CODES.has(Number(e.body.code)));
 }
-function neBody(data){
+function neBody(data,opts){
   const b=(data&&data.body)||{};
   if(b.code!==undefined&&b.code!==200&&b.code!==800&&b.code!==801&&b.code!==802&&b.code!==803){
     if(NE_RISK_CODES.has(Number(b.code)))
       throw new NeError("netease",NE_RISK_MSG,b);
-    const m=b.message||b.msg||("網易雲回傳錯誤（"+b.code+"）");
-    throw new NeError("netease",String(m),b);
+    const raw=String(b.message||b.msg||"");
+    let m;
+    if(/验证码|驗證碼|captcha/i.test(raw)||Number(b.code)===502)
+      m="驗證碼錯誤或已過期：請輸入最新一則簡訊的驗證碼（重傳後舊碼失效），或等 60 秒後重新傳送。";
+    else if(Number(b.code)===400)
+      m="請求參數被網易雲拒絕，請確認國碼與手機號碼格式。";
+    else
+      m=raw||"網易雲回傳錯誤";
+    if(opts&&opts.detail)m+="（錯誤碼 "+b.code+(raw&&raw!==m?"："+raw:"")+"）";
+    throw new NeError("netease",m,b);
   }
   return b;
 }
@@ -1359,9 +1393,12 @@ $("#neSendCaptcha").onclick=async()=>{
   const {phone,ct}=neNormalizePhone($("#nePhone").value,$("#neCtCode").value);
   $("#nePhone").value=phone;$("#neCtCode").value=ct;
   if(!phone){neMsg(msg,"請先輸入手機號碼。","err");return;}
+  if(NE.smsBusy)return;
+  NE.smsBusy=true;
   btn.disabled=true;btn.textContent="傳送中…";neMsg(msg,"");
   try{
-    neBody(await neApi("captcha_sent",{phone,ctcode:ct},{noCookie:true}));
+    neBody(await neApi("captcha_sent",{phone,ctcode:ct},{noCookie:true}),{detail:true});
+    NE.captchaFor={phone,ct};
     neMsg(msg,"驗證碼已傳送，請查看簡訊。","ok");
     let left=60;
     btn.textContent=left+" 秒後重傳";
@@ -1371,8 +1408,10 @@ $("#neSendCaptcha").onclick=async()=>{
       if(left<=0){clearInterval(NE.captchaTimer);btn.disabled=false;btn.textContent="傳送驗證碼";}
       else btn.textContent=left+" 秒後重傳";
     },1000);
+    NE.smsBusy=false;
   }catch(e){
     btn.disabled=false;btn.textContent="傳送驗證碼";
+    NE.smsBusy=false;
     if(!neSuggestQr(e,msg)&&!neHandleAuthError(e))neMsg(msg,e.message||"驗證碼傳送失敗，請確認號碼與國碼。","err");
   }
 };
@@ -1380,18 +1419,32 @@ $("#neSmsLoginBtn").onclick=async()=>{
   const btn=$("#neSmsLoginBtn"),msg=$("#neSmsMsg");
   const {phone,ct}=neNormalizePhone($("#nePhone").value,$("#neCtCode").value);
   $("#nePhone").value=phone;$("#neCtCode").value=ct;
-  const captcha=$("#neCaptcha").value.trim();
+  const captcha=$("#neCaptcha").value.replace(/[^0-9]/g,"");
   if(!phone||!captcha){neMsg(msg,"請輸入手機號碼和驗證碼。","err");return;}
+  if(NE.captchaFor&&(NE.captchaFor.phone!==phone||NE.captchaFor.ct!==ct)){
+    neMsg(msg,"號碼與傳送驗證碼時不同，驗證碼綁定原號碼，請重新傳送驗證碼。","err");return;
+  }
+  if(NE.smsBusy)return;
+  NE.smsBusy=true;
   btn.disabled=true;btn.innerHTML='<span class="ne-spin"></span> 登入中…';neMsg(msg,"");
   try{
-    const data=await neApi("login_cellphone",{phone,captcha,countrycode:ct},{noCookie:true});
-    const body=neBody(data);
+    let data;
+    try{
+      data=await neApi("login_cellphone",{phone,captcha,countrycode:ct},{noCookie:true});
+    }catch(e1){
+      /* transient network/backend failure: retry once with same captcha */
+      if(e1.kind!=="network"&&e1.kind!=="upstream")throw e1;
+      await new Promise(r=>setTimeout(r,1200));
+      data=await neApi("login_cellphone",{phone,captcha,countrycode:ct},{noCookie:true});
+    }
+    const body=neBody(data,{detail:true});
     const cookie=data.cookie||body.cookie||"";
     if(!cookie)throw new NeError("netease","登入未取得憑證，請再試一次。");
     await neLoginSuccess(cookie);
   }catch(e){
     if(!neSuggestQr(e,msg)&&!neHandleAuthError(e))neMsg(msg,e.message||"登入失敗，請確認驗證碼是否正確或已過期。","err");
   }finally{
+    NE.smsBusy=false;
     btn.disabled=false;btn.textContent="登入";
   }
 };
@@ -2590,7 +2643,7 @@ setInterval(tickClock,250);
 
 
 /* ---------- auto-update check (iOS home-screen cache) ---------- */
-const APP_VERSION='2026-12-28.8';
+const APP_VERSION='2026-12-28.9';
 (function(){
   const FLAG='flipclock.updateReloadedFor';
   function flagGet(){try{return sessionStorage.getItem(FLAG);}catch(e){return null;}}
