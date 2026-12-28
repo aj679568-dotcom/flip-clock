@@ -137,10 +137,100 @@ input[type=range]{width:150px;accent-color:var(--accent)}
 select{background:rgba(0,0,0,.3);color:#fff;border:1px solid var(--glass-border);border-radius:10px;padding:7px 9px;font-size:15px;outline:none}
 #closeSettings{position:absolute;top:calc(env(safe-area-inset-top,0px) + 16px);right:16px;width:36px;height:36px;border-radius:50%;font-size:17px}
 body.rotated #closeSettings{top:16px}
-#toast{position:absolute;left:50%;top:calc(env(safe-area-inset-top,0px) + 26px);transform:translate(-50%,-16px);padding:11px 22px;border-radius:99px;font-size:16px;font-weight:600;opacity:0;pointer-events:none;transition:.4s;z-index:40;white-space:nowrap}
+#toast{position:absolute;left:50%;top:calc(env(safe-area-inset-top,0px) + 26px);transform:translate(-50%,-16px);padding:11px 22px;border-radius:99px;font-size:16px;font-weight:600;opacity:0;pointer-events:none;transition:.4s;z-index:40;max-width:92cqw;text-align:center;line-height:1.45}
 body.rotated #toast{top:26px}
 #toast.show{opacity:1;transform:translate(-50%,0)}
 .hidden{display:none!important}
+/* ---------- NetEase player ---------- */
+#musicTabs{display:flex;background:rgba(0,0,0,.28);border:1px solid var(--glass-border);border-radius:99px;padding:3px;gap:3px;flex:none}
+#musicTabs button{padding:8px 18px;border-radius:99px;font-size:15px;font-weight:700;color:var(--glass-muted);min-height:40px}
+#musicTabs button.sel{background:rgba(255,255,255,.9);color:#111}
+#neTab{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px}
+#neScroll{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;touch-action:pan-y;-webkit-overflow-scrolling:touch;border-radius:24px;border:1px solid var(--glass-border);background:linear-gradient(160deg,rgba(12,16,26,.42),rgba(12,16,26,.62));box-shadow:var(--card-shadow);padding:18px}
+.ne-view{max-width:640px;margin:0 auto}
+.ne-view h3{margin:0 0 8px;font-size:20px}
+.ne-view p{margin:6px 0 14px;color:var(--glass-muted);font-size:14px;line-height:1.65}
+.ne-field{margin:14px 0}
+.ne-field label{display:block;font-size:13px;letter-spacing:.14em;color:var(--glass-muted);margin-bottom:7px;font-weight:600}
+.ne-input{width:100%;min-height:48px;padding:12px 16px;border-radius:16px;border:1px solid var(--glass-border);background:rgba(0,0,0,.32);color:#fff;font-size:16px;outline:none;-webkit-user-select:text;user-select:text}
+.ne-input:focus{border-color:var(--accent)}
+.ne-input::placeholder{color:rgba(255,255,255,.45)}
+.ne-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:12px 24px;border-radius:99px;font-size:16px;font-weight:700}
+.ne-btn.primary{background:var(--accent);color:#111;border:1px solid transparent}
+.ne-btn:disabled{opacity:.45}
+.ne-btn:active:not(:disabled){transform:scale(.97)}
+.ne-msg{min-height:22px;font-size:14px;margin:10px 0;line-height:1.55}
+.ne-msg.err{color:#ff9f9f}
+.ne-msg.ok{color:#8df0ae}
+.ne-seg{display:flex;background:rgba(0,0,0,.28);border-radius:16px;padding:3px;gap:3px;margin:14px 0}
+.ne-seg button{flex:1;min-height:44px;border-radius:13px;font-size:15px;font-weight:700;color:var(--glass-muted)}
+.ne-seg button.sel{background:rgba(255,255,255,.9);color:#111}
+.ne-row{display:flex;gap:10px;align-items:stretch}
+.ne-row .ne-input{flex:1;min-width:0}
+.ne-row .ne-btn{flex:none}
+.ne-ct{width:92px!important;flex:none!important;text-align:center}
+#neQrBox{text-align:center;padding:8px 0}
+#neQrImg{width:min(230px,64vw);aspect-ratio:1;border-radius:18px;background:#fff;padding:10px;object-fit:contain}
+#neQrStatus{font-size:15px;margin:12px 0}
+#neAcct{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+#neAvatar{width:46px;height:46px;border-radius:50%;object-fit:cover;background:rgba(255,255,255,.2);flex:none}
+#neNick{font-size:17px;font-weight:700;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ne-iconbtn{width:44px;height:44px;border-radius:50%;font-size:18px;flex:none;display:inline-flex;align-items:center;justify-content:center}
+.ne-textbtn{min-height:44px;padding:8px 16px;border-radius:99px;font-size:14px;font-weight:700;flex:none}
+.ne-secTitle{font-size:13px;letter-spacing:.25em;color:var(--glass-muted);font-weight:700;margin:20px 0 10px}
+.ne-pl{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:9px 10px;border-radius:18px;min-height:64px}
+.ne-pl:active{background:rgba(255,255,255,.12)}
+.ne-pl img,.ne-track img{width:52px;height:52px;border-radius:12px;object-fit:cover;background:rgba(255,255,255,.16);flex:none}
+.ne-plMeta,.ne-trackMeta{flex:1;min-width:0}
+.ne-plName,.ne-trackName{font-size:16px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ne-plSub,.ne-trackSub{font-size:13px;color:var(--glass-muted);margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ne-track{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:8px 10px;border-radius:18px;min-height:64px}
+.ne-track:active{background:rgba(255,255,255,.12)}
+.ne-track.playing{background:rgba(255,255,255,.16)}
+.ne-track.playing .ne-trackName{color:var(--accent)}
+.ne-eq{flex:none;width:22px;text-align:center;color:var(--accent);font-size:15px}
+.ne-dur{flex:none;font-size:13px;color:var(--glass-muted);font-variant-numeric:tabular-nums}
+.ne-heart{flex:none;width:44px;height:44px;border-radius:50%;font-size:19px;color:rgba(255,255,255,.55);display:inline-flex;align-items:center;justify-content:center}
+.ne-heart.on{color:#ff375f}
+.ne-back{min-height:44px;padding:8px 16px 8px 6px;font-size:16px;font-weight:700;color:var(--accent)}
+#neListTitle{font-size:20px;font-weight:800;margin:2px 0 4px;overflow-wrap:anywhere}
+#neListSub{color:var(--glass-muted);font-size:13px;margin-bottom:12px}
+.ne-empty{text-align:center;color:var(--glass-muted);padding:34px 12px;font-size:15px;line-height:1.7}
+.ne-spin{display:inline-block;width:18px;height:18px;border-radius:50%;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;animation:neSpin .8s linear infinite;vertical-align:-3px}
+@keyframes neSpin{to{transform:rotate(360deg)}}
+#nePlayer{flex:none;border-radius:24px;padding:12px 16px 10px}
+#nePlayerTop{display:flex;align-items:center;gap:12px}
+#neCover{width:52px;height:52px;border-radius:12px;object-fit:cover;background:rgba(255,255,255,.16);flex:none}
+#neNowMeta{flex:1;min-width:0}
+#neNowName{font-size:16px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#neNowArtist{font-size:13px;color:var(--glass-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:2px}
+#neProgRow{display:flex;align-items:center;gap:10px;margin-top:8px;font-size:12px;color:var(--glass-muted);font-variant-numeric:tabular-nums}
+#neProg{flex:1;accent-color:var(--accent);height:28px;margin:0}
+#neControls{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:2px}
+.ne-ctl{width:48px;height:48px;border-radius:50%;font-size:20px;display:inline-flex;align-items:center;justify-content:center;color:rgba(255,255,255,.85);position:relative}
+.ne-ctl:active{transform:scale(.93)}
+.ne-ctl.on{color:var(--accent)}
+.ne-ctl .ne-badge{position:absolute;top:4px;right:4px;font-size:10px;font-weight:800;background:var(--accent);color:#111;border-radius:99px;padding:1px 5px}
+#nePlayBtn{width:58px;height:58px;font-size:24px;background:rgba(255,255,255,.92);color:#111;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+#neLyricList{padding:10px 4px 30px;text-align:center}
+.ne-lyric{padding:9px 10px;font-size:16px;line-height:1.55;color:rgba(255,255,255,.55);border-radius:12px;cursor:pointer;overflow-wrap:anywhere}
+.ne-lyric.on{color:#fff;font-size:18px;font-weight:800;text-shadow:0 2px 14px rgba(0,0,0,.5)}
+@media (max-width:560px){
+  #musicHead{gap:8px}
+  #musicTitle{font-size:16px}
+  #musicTabs button{padding:8px 12px;font-size:14px}
+  #closeMusic{padding:10px 14px;font-size:14px}
+  #neScroll{padding:14px}
+  .ne-ctl{width:44px;height:44px}
+  #nePlayBtn{width:54px;height:54px}
+}
+@media (max-height:480px){
+  #nePlayer{padding:8px 14px 6px}
+  #neCover{width:42px;height:42px}
+  #neControls{margin-top:0}
+  .ne-ctl{width:42px;height:42px}
+  #nePlayBtn{width:48px;height:48px}
+}
 </style>
 </head>
 <body data-theme="liquid">
@@ -172,7 +262,7 @@ body.rotated #toast{top:26px}
   </div>
 
   <div id="locLabel"><span id="locName"></span><span id="dots"></span></div>
-  <button id="musicPill" class="glass" title="回到音樂播放器（播放與音量在面板內控制）">♪ 音樂</button>
+  <button id="musicPill" class="glass" title="回到音樂播放器">♪ 音樂</button>
   <div id="toast" class="glass"></div>
 
   <nav id="toolbar" class="glass" aria-label="工具列">
@@ -180,7 +270,7 @@ body.rotated #toast{top:26px}
     <button class="tb" data-mode="focus">專注</button>
     <button class="tb" data-mode="timer">計時</button>
     <button class="tb" data-mode="stopwatch">碼錶</button>
-    <button class="tb" id="openMusic" aria-pressed="false" title="開啟 Mineradio 音樂播放器">♪ 音樂</button>
+    <button class="tb" id="openMusic" aria-pressed="false" title="開啟音樂播放器（網易雲／Mineradio）">♪ 音樂</button>
     <div class="tb-sep"></div>
     <button class="tb icon" id="prevBg" aria-label="上一張背景">‹</button>
     <button class="tb icon" id="nextBg" aria-label="下一張背景">›</button>
@@ -191,10 +281,139 @@ body.rotated #toast{top:26px}
   <section id="musicPanel" aria-label="音樂播放器" aria-hidden="true">
     <div id="musicHead">
       <div id="musicTitle">♪ 音樂</div>
-      <div id="musicHint">Mineradio 播放器・播放與音量在面板內控制，回到時鐘後音樂會繼續播放</div>
+      <div id="musicTabs" role="tablist" aria-label="音樂來源">
+        <button data-tab="netease" class="sel" role="tab" aria-selected="true">網易雲</button>
+        <button data-tab="mineradio" role="tab" aria-selected="false">Mineradio</button>
+      </div>
       <button id="closeMusic" class="glass">回到時鐘</button>
     </div>
-    <div id="musicFrameWrap"></div>
+
+    <div id="neTab">
+      <div id="neScroll">
+        <!-- setup -->
+        <div id="neSetup" class="ne-view">
+          <h3>連接你的網易雲後端</h3>
+          <p>時鐘透過你部署在 Vercel 的個人後端登入網易雲。API 網址已幫你填好，只要輸入當初在 Vercel 設定的 <b>API_TOKEN</b> 密碼即可。密碼只存在這支手機裡。</p>
+          <div class="ne-field">
+            <label for="neApiBase">API 網址</label>
+            <input class="ne-input" id="neApiBase" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false">
+          </div>
+          <div class="ne-field">
+            <label for="neApiToken">API 密碼（Vercel 的 API_TOKEN）</label>
+            <input class="ne-input" id="neApiToken" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="輸入你設定的 API_TOKEN">
+          </div>
+          <div class="ne-msg" id="neSetupMsg" role="status"></div>
+          <button class="ne-btn primary" id="neSetupBtn" style="width:100%">儲存並測試連線</button>
+        </div>
+
+        <!-- login -->
+        <div id="neLogin" class="ne-view hidden">
+          <h3>登入網易雲音樂</h3>
+          <p>登入憑證只存在這支手機裡，不會傳到其他地方。</p>
+          <div class="ne-seg" id="neLoginSeg">
+            <button data-method="sms" class="sel">手機驗證碼</button>
+            <button data-method="qr">QR Code 掃碼</button>
+          </div>
+          <div id="neSmsForm">
+            <div class="ne-field">
+              <label for="nePhone">手機號碼（國碼＋號碼，台灣國碼填 886）</label>
+              <div class="ne-row">
+                <input class="ne-input ne-ct" id="neCtCode" type="tel" inputmode="numeric" value="86" aria-label="國碼">
+                <input class="ne-input" id="nePhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="手機號碼">
+              </div>
+            </div>
+            <div class="ne-field">
+              <label for="neCaptcha">簡訊驗證碼</label>
+              <div class="ne-row">
+                <input class="ne-input" id="neCaptcha" type="text" inputmode="numeric" autocomplete="one-time-code" placeholder="驗證碼">
+                <button class="ne-btn glass" id="neSendCaptcha">傳送驗證碼</button>
+              </div>
+            </div>
+            <div class="ne-msg" id="neSmsMsg" role="status"></div>
+            <button class="ne-btn primary" id="neSmsLoginBtn" style="width:100%">登入</button>
+          </div>
+          <div id="neQrForm" class="hidden">
+            <div id="neQrBox">
+              <img id="neQrImg" class="hidden" alt="網易雲登入 QR Code">
+              <div id="neQrStatus">點下方按鈕產生 QR Code，再用網易雲 App 掃碼登入。</div>
+              <button class="ne-btn primary" id="neQrBtn">產生 QR Code</button>
+              <p style="margin-top:16px">同一支手機掃碼小技巧：先截圖這張 QR Code，再到網易雲 App 的掃一掃裡選「相簿」掃這張截圖。</p>
+            </div>
+            <div class="ne-msg" id="neQrMsg" role="status"></div>
+          </div>
+          <p style="text-align:center;margin-top:18px"><button class="ne-textbtn" id="neLoginSetup">⚙ 更改 API 設定</button></p>
+        </div>
+
+        <!-- main -->
+        <div id="neMain" class="ne-view hidden">
+          <div id="neAcct">
+            <img id="neAvatar" alt="" referrerpolicy="no-referrer">
+            <div id="neNick">網易雲音樂</div>
+            <button class="ne-iconbtn glass" id="neGear" aria-label="API 設定">⚙</button>
+            <button class="ne-textbtn glass" id="neLogout">登出</button>
+          </div>
+          <div class="ne-row">
+            <input class="ne-input" id="neSearchInput" type="search" placeholder="搜尋歌曲、歌手…" autocomplete="off">
+            <button class="ne-btn glass" id="neSearchBtn">搜尋</button>
+          </div>
+          <div id="neHome">
+            <div class="ne-secTitle">我的歌單</div>
+            <div id="nePlaylists"><div class="ne-empty"><span class="ne-spin"></span> 載入歌單中…</div></div>
+          </div>
+          <div id="neListView" class="hidden">
+            <button class="ne-back" id="neListBack">‹ 返回</button>
+            <div id="neListTitle"></div>
+            <div id="neListSub"></div>
+            <div id="neTracks"></div>
+            <div style="text-align:center;margin:16px 0">
+              <button class="ne-btn glass hidden" id="neLoadMore">載入更多歌曲</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- queue -->
+        <div id="neQueueView" class="ne-view hidden">
+          <button class="ne-back" id="neQueueBack">‹ 返回</button>
+          <div id="neListTitle2" style="font-size:20px;font-weight:800;margin:2px 0 12px">播放佇列</div>
+          <div id="neQueueList"></div>
+        </div>
+
+        <!-- lyrics -->
+        <div id="neLyricView" class="ne-view hidden">
+          <button class="ne-back" id="neLyricBack">‹ 返回</button>
+          <div id="neLyricTitle" style="font-size:19px;font-weight:800;text-align:center;margin:2px 0"></div>
+          <div id="neLyricArtist" style="color:var(--glass-muted);font-size:13px;text-align:center;margin-bottom:8px"></div>
+          <div id="neLyricList"><div class="ne-empty">尚無歌詞</div></div>
+        </div>
+      </div>
+
+      <div id="nePlayer" class="glass hidden">
+        <div id="nePlayerTop">
+          <img id="neCover" alt="" referrerpolicy="no-referrer">
+          <div id="neNowMeta">
+            <div id="neNowName">尚未播放</div>
+            <div id="neNowArtist"></div>
+          </div>
+          <button class="ne-heart" id="neNowHeart" aria-label="紅心收藏">♡</button>
+          <button class="ne-iconbtn" id="neLyricBtn" aria-label="歌詞" title="歌詞">詞</button>
+          <button class="ne-iconbtn" id="neQueueBtn" aria-label="播放佇列" title="播放佇列">☰</button>
+        </div>
+        <div id="neProgRow">
+          <span id="neCurTime">0:00</span>
+          <input type="range" id="neProg" min="0" max="1000" value="0" aria-label="播放進度">
+          <span id="neDurTime">0:00</span>
+        </div>
+        <div id="neControls">
+          <button class="ne-ctl" id="neShuffleBtn" aria-label="隨機播放" title="隨機播放">⇄</button>
+          <button class="ne-ctl" id="nePrevBtn" aria-label="上一首">⏮</button>
+          <button class="ne-ctl" id="nePlayBtn" aria-label="播放／暫停">▶</button>
+          <button class="ne-ctl" id="neNextBtn" aria-label="下一首">⏭</button>
+          <button class="ne-ctl" id="neRepeatBtn" aria-label="循環模式" title="循環模式">↻</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="musicFrameWrap" class="hidden"></div>
   </section>
 
   <aside id="settings" class="glass" aria-label="設定">
@@ -462,40 +681,881 @@ toolbar.addEventListener("pointerdown",()=>{toolbarHeld=true;});
 ["pointerup","pointercancel","pointerleave"].forEach(ev=>
   toolbar.addEventListener(ev,()=>{toolbarHeld=false;poke();}));
 
-/* ---------- music (Mineradio embed) ---------- */
-let musicOpen=false,musicLoaded=false,musicHintShown=false;
+/* ---------- music panel: tabs (NetEase built-in + Mineradio embed) ---------- */
+let musicOpen=false,musicLoaded=false,musicHintShown=false,musicVisited=false;
+let musicTab="netease";
+try{musicTab=localStorage.getItem("flipclock.netease.tab")==="mineradio"?"mineradio":"netease";}catch(e){}
+function loadMineradio(){
+  if(musicLoaded)return;
+  musicLoaded=true;
+  const f=document.createElement("iframe");
+  f.src="https://mineradio.art";
+  f.title="Mineradio 音樂播放器";
+  f.setAttribute("allow","autoplay; encrypted-media; fullscreen");
+  f.setAttribute("referrerpolicy","strict-origin-when-cross-origin");
+  f.setAttribute("allowfullscreen","");
+  $("#musicFrameWrap").appendChild(f);
+}
+function switchMusicTab(tab){
+  musicTab=tab==="mineradio"?"mineradio":"netease";
+  try{localStorage.setItem("flipclock.netease.tab",musicTab);}catch(e){}
+  $$("#musicTabs button").forEach(b=>{
+    const on=b.dataset.tab===musicTab;
+    b.classList.toggle("sel",on);b.setAttribute("aria-selected",on?"true":"false");
+  });
+  $("#neTab").classList.toggle("hidden",musicTab!=="netease");
+  $("#musicFrameWrap").classList.toggle("hidden",musicTab!=="mineradio");
+  if(musicTab==="mineradio")loadMineradio(); /* lazy: only on first tab open */
+  else neOnTabShown();
+  poke();
+}
+$$("#musicTabs button").forEach(b=>b.onclick=()=>switchMusicTab(b.dataset.tab));
 function openMusic(){
-  if(!musicLoaded){
-    musicLoaded=true;
-    const f=document.createElement("iframe");
-    f.src="https://mineradio.art";
-    f.title="Mineradio 音樂播放器";
-    f.setAttribute("allow","autoplay; encrypted-media; fullscreen");
-    f.setAttribute("referrerpolicy","strict-origin-when-cross-origin");
-    f.setAttribute("allowfullscreen","");
-    $("#musicFrameWrap").appendChild(f);
-  }
+  musicVisited=true;
   musicOpen=true;
   const panel=$("#musicPanel");
   panel.classList.add("open");panel.setAttribute("aria-hidden","false");
   $("#musicPill").classList.remove("show");
   $("#openMusic").setAttribute("aria-pressed","true");
+  switchMusicTab(musicTab);
   poke();
 }
 function closeMusic(){
   musicOpen=false;
   const panel=$("#musicPanel");
   panel.classList.remove("open");panel.setAttribute("aria-hidden","true");
-  /* iframe stays in DOM and merely becomes invisible, so playback continues */
-  if(musicLoaded)$("#musicPill").classList.add("show");
+  /* iframe and audio element stay in DOM and merely become invisible,
+     so playback continues while the clock is shown */
+  if(musicVisited)$("#musicPill").classList.add("show");
   $("#openMusic").setAttribute("aria-pressed","false");
-  if(musicLoaded&&!musicHintShown){musicHintShown=true;toast("音樂會在背景繼續播放，點 ♪ 音樂 回到播放器");}
+  if(musicVisited&&!musicHintShown){musicHintShown=true;toast("音樂會在背景繼續播放，點 ♪ 音樂 回到播放器");}
   poke();
 }
 $("#openMusic").onclick=openMusic;
 $("#closeMusic").onclick=closeMusic;
 $("#musicPill").onclick=openMusic;
 
+/* ---------- NetEase built-in player ---------- */
+const NE_DEFAULT_API="https://flip-clock-netease-api-cqnv.vercel.app/api";
+const NE_LS={apiBase:"flipclock.netease.apiBase",token:"flipclock.netease.token",
+  cookie:"flipclock.netease.cookie",prefs:"flipclock.netease.prefs",queue:"flipclock.netease.queue"};
+const neStore={
+  get(k){try{return localStorage.getItem(k)||"";}catch(e){return "";}},
+  set(k,v){try{v?localStorage.setItem(k,v):localStorage.removeItem(k);}catch(e){}}
+};
+const NE={
+  apiBase:neStore.get(NE_LS.apiBase)||NE_DEFAULT_API,
+  token:neStore.get(NE_LS.token),
+  cookie:neStore.get(NE_LS.cookie),
+  uid:0,nick:"",avatar:"",
+  view:"setup", /* setup | login | main */
+  sub:"home",   /* home | list | queue | lyric (inside main) */
+  subReturn:"home",
+  playlists:[],likedIds:new Set(),
+  listTracks:[],listCtx:null, /* {kind:'playlist'|'search',id,title,total,offset} */
+  queue:[],qIndex:-1,shuffle:false,repeat:"all", /* repeat: off|all|one */
+  failStreak:0,loadingTrack:false,restoredPos:0,
+  lyrics:[],lyricForId:0,lyricIdx:-1,
+  qrKey:"",qrTimer:null,captchaTimer:null,booted:false,booting:false
+};
+try{
+  const p=JSON.parse(neStore.get(NE_LS.prefs)||"{}");
+  NE.shuffle=!!p.shuffle;
+  if(["off","all","one"].includes(p.repeat))NE.repeat=p.repeat;
+}catch(e){}
+function neSavePrefs(){neStore.set(NE_LS.prefs,JSON.stringify({shuffle:NE.shuffle,repeat:NE.repeat}));}
+const neAudio=new Audio();
+neAudio.preload="auto";
+neAudio.setAttribute("playsinline","");
+document.body.appendChild(neAudio);
+neAudio.style.display="none";
+
+function neEscImg(url,size){
+  if(!url||typeof url!=="string")return "";
+  if(!/^https?:\/\//i.test(url))return "";
+  const u=url.replace(/^http:\/\//i,"https://");
+  return u+(u.includes("?")?"&":"?")+"param="+(size||100)+"y"+(size||100);
+}
+function neFmtDur(ms){
+  if(!ms||!isFinite(ms))return "";
+  const s=Math.round(ms/1000);
+  return Math.floor(s/60)+":"+pad(s%60);
+}
+function neMsg(el,text,kind){
+  el.textContent=text||"";
+  el.className="ne-msg"+(kind?" "+kind:"");
+}
+class NeError extends Error{
+  constructor(kind,message,body){super(message);this.kind=kind;this.body=body||null;}
+}
+const NE_RETRYABLE=new Set(["login_status","user_account","user_playlist","playlist_detail",
+  "playlist_track_all","cloudsearch","lyric","likelist","login_qr_key","login_qr_create"]);
+async function neApiOnce(action,params,opts){
+  const ctrl=new AbortController();
+  const timer=setTimeout(()=>ctrl.abort(),20000);
+  let res;
+  try{
+    res=await fetch(NE.apiBase,{
+      method:"POST",
+      headers:{"content-type":"application/json","x-api-token":NE.token},
+      body:JSON.stringify({action,params:params||{},
+        cookie:opts&&opts.noCookie?"":NE.cookie}),
+      signal:ctrl.signal
+    });
+  }catch(e){
+    clearTimeout(timer);
+    throw new NeError("network",e&&e.name==="AbortError"
+      ?"連線逾時，後端可能正在冷啟動，請再試一次。"
+      :"連不上後端，請檢查網路或 API 網址。");
+  }
+  clearTimeout(timer);
+  if(res.status===401)throw new NeError("unauthorized","API 密碼錯誤，請確認 Vercel 的 API_TOKEN 設定。");
+  let data=null;
+  try{data=await res.json();}catch(e){}
+  if(!data||typeof data!=="object")
+    throw new NeError("network","後端回應異常（HTTP "+res.status+"），請稍後再試。");
+  if(data.error==="unauthorized")
+    throw new NeError("unauthorized","API 密碼錯誤，請確認 Vercel 的 API_TOKEN 設定。");
+  if(data.error)throw new NeError("upstream","後端錯誤："+data.error);
+  return data; /* {ok,status,body,cookie?} */
+}
+async function neApi(action,params,opts){
+  try{
+    return await neApiOnce(action,params,opts);
+  }catch(e){
+    if(e.kind==="network"&&NE_RETRYABLE.has(action)){
+      await new Promise(r=>setTimeout(r,1200));
+      return neApiOnce(action,params,opts);
+    }
+    throw e;
+  }
+}
+function neBody(data){
+  const b=(data&&data.body)||{};
+  if(b.code!==undefined&&b.code!==200&&b.code!==800&&b.code!==801&&b.code!==802&&b.code!==803){
+    const m=b.message||b.msg||("網易雲回傳錯誤（"+b.code+"）");
+    throw new NeError("netease",String(m),b);
+  }
+  return b;
+}
+function neHandleAuthError(e){
+  if(e&&e.kind==="unauthorized"){
+    neShowView("setup");
+    neMsg($("#neSetupMsg"),"API 密碼錯誤或已變更，請重新輸入 Vercel 的 API_TOKEN。","err");
+    return true;
+  }
+  return false;
+}
+
+/* ----- views ----- */
+function neShowView(v){
+  NE.view=v;
+  $("#neSetup").classList.toggle("hidden",v!=="setup");
+  $("#neLogin").classList.toggle("hidden",v!=="login");
+  $("#neMain").classList.toggle("hidden",v!=="main");
+  if(v!=="main"){
+    $("#neQueueView").classList.add("hidden");
+    $("#neLyricView").classList.add("hidden");
+    NE.sub="home";
+  }
+  if(v!=="login")neStopQrPoll();
+  if(v==="setup"){
+    $("#neApiBase").value=NE.apiBase;
+    $("#neApiToken").value=NE.token;
+  }
+  $("#neScroll").scrollTop=0;
+}
+function neShowSub(sub){
+  if(sub==="queue"||sub==="lyric"){
+    if(NE.sub!=="queue"&&NE.sub!=="lyric")NE.subReturn=NE.sub;
+  }
+  NE.sub=sub;
+  $("#neHome").classList.toggle("hidden",sub!=="home");
+  $("#neListView").classList.toggle("hidden",sub!=="list");
+  $("#neQueueView").classList.toggle("hidden",sub!=="queue");
+  $("#neLyricView").classList.toggle("hidden",sub!=="lyric");
+  $("#neScroll").scrollTop=0;
+}
+function neOnTabShown(){
+  if(!NE.booted&&!NE.booting)neBoot();
+}
+async function neBoot(){
+  NE.booting=true;
+  try{
+    if(!NE.token){neShowView("setup");return;}
+    if(!NE.cookie){neShowView("login");return;}
+    neShowView("main");
+    const ok=await neLoadAccount();
+    if(ok)await neLoadPlaylists();
+  }finally{
+    NE.booted=true;NE.booting=false;
+  }
+  neRestoreQueue();
+}
+
+/* ----- setup ----- */
+function neNormalizeApiBase(raw){
+  let u=String(raw||"").trim();
+  if(!u)return NE_DEFAULT_API;
+  if(!/^https?:\/\//i.test(u))u="https://"+u;
+  u=u.replace(/\/+$/,"");
+  if(!/\/api$/i.test(u))u+="/api";
+  return u;
+}
+$("#neSetupBtn").onclick=async()=>{
+  const btn=$("#neSetupBtn"),msg=$("#neSetupMsg");
+  const base=neNormalizeApiBase($("#neApiBase").value);
+  const token=$("#neApiToken").value.trim();
+  if(!token){neMsg(msg,"請輸入你在 Vercel 設定的 API_TOKEN 密碼。","err");return;}
+  btn.disabled=true;btn.innerHTML='<span class="ne-spin"></span> 測試連線中…';
+  neMsg(msg,"");
+  const prevBase=NE.apiBase,prevToken=NE.token;
+  NE.apiBase=base;NE.token=token;
+  try{
+    const data=await neApi("login_status",{},{noCookie:true});
+    neBody(data);
+    neStore.set(NE_LS.apiBase,base);
+    neStore.set(NE_LS.token,token);
+    neMsg(msg,"連線成功！","ok");
+    toast("後端連線成功");
+    if(NE.cookie){
+      neShowView("main");
+      if(await neLoadAccount())await neLoadPlaylists();
+    }else neShowView("login");
+  }catch(e){
+    NE.apiBase=prevBase;NE.token=prevToken;
+    if(e.kind==="unauthorized")
+      neMsg(msg,"API 密碼錯誤：請確認輸入的是 Vercel 環境變數 API_TOKEN 的值（注意不要多打空白）。","err");
+    else
+      neMsg(msg,(e.message||"連線失敗")+" 若剛部署完，後端冷啟動可能需要幾秒，請再按一次。","err");
+  }finally{
+    btn.disabled=false;btn.textContent="儲存並測試連線";
+  }
+};
+$("#neGear").onclick=()=>{neShowView("setup");neMsg($("#neSetupMsg"),"");};
+$("#neLoginSetup").onclick=()=>{neShowView("setup");neMsg($("#neSetupMsg"),"");};
+
+/* ----- login: SMS ----- */
+$$("#neLoginSeg button").forEach(b=>b.onclick=()=>{
+  $$("#neLoginSeg button").forEach(x=>x.classList.toggle("sel",x===b));
+  const qr=b.dataset.method==="qr";
+  $("#neSmsForm").classList.toggle("hidden",qr);
+  $("#neQrForm").classList.toggle("hidden",!qr);
+  if(!qr)neStopQrPoll();
+});
+$("#neSendCaptcha").onclick=async()=>{
+  const btn=$("#neSendCaptcha"),msg=$("#neSmsMsg");
+  const phone=$("#nePhone").value.trim(),ct=$("#neCtCode").value.trim()||"86";
+  if(!phone){neMsg(msg,"請先輸入手機號碼。","err");return;}
+  btn.disabled=true;btn.textContent="傳送中…";neMsg(msg,"");
+  try{
+    neBody(await neApi("captcha_sent",{phone,ctcode:ct},{noCookie:true}));
+    neMsg(msg,"驗證碼已傳送，請查看簡訊。","ok");
+    let left=60;
+    btn.textContent=left+" 秒後重傳";
+    clearInterval(NE.captchaTimer);
+    NE.captchaTimer=setInterval(()=>{
+      left--;
+      if(left<=0){clearInterval(NE.captchaTimer);btn.disabled=false;btn.textContent="傳送驗證碼";}
+      else btn.textContent=left+" 秒後重傳";
+    },1000);
+  }catch(e){
+    btn.disabled=false;btn.textContent="傳送驗證碼";
+    if(!neHandleAuthError(e))neMsg(msg,e.message||"驗證碼傳送失敗，請確認號碼與國碼。","err");
+  }
+};
+$("#neSmsLoginBtn").onclick=async()=>{
+  const btn=$("#neSmsLoginBtn"),msg=$("#neSmsMsg");
+  const phone=$("#nePhone").value.trim(),ct=$("#neCtCode").value.trim()||"86";
+  const captcha=$("#neCaptcha").value.trim();
+  if(!phone||!captcha){neMsg(msg,"請輸入手機號碼和驗證碼。","err");return;}
+  btn.disabled=true;btn.innerHTML='<span class="ne-spin"></span> 登入中…';neMsg(msg,"");
+  try{
+    const data=await neApi("login_cellphone",{phone,captcha,countrycode:ct},{noCookie:true});
+    const body=neBody(data);
+    const cookie=data.cookie||body.cookie||"";
+    if(!cookie)throw new NeError("netease","登入未取得憑證，請再試一次。");
+    await neLoginSuccess(cookie);
+  }catch(e){
+    if(!neHandleAuthError(e))neMsg(msg,e.message||"登入失敗，請確認驗證碼是否正確或已過期。","err");
+  }finally{
+    btn.disabled=false;btn.textContent="登入";
+  }
+};
+
+/* ----- login: QR ----- */
+function neStopQrPoll(){if(NE.qrTimer){clearInterval(NE.qrTimer);NE.qrTimer=null;}}
+$("#neQrBtn").onclick=async()=>{
+  const btn=$("#neQrBtn"),msg=$("#neQrMsg"),status=$("#neQrStatus"),img=$("#neQrImg");
+  btn.disabled=true;btn.innerHTML='<span class="ne-spin"></span> 產生中…';neMsg(msg,"");
+  neStopQrPoll();
+  try{
+    const keyBody=neBody(await neApi("login_qr_key",{},{noCookie:true}));
+    const key=keyBody.data&&keyBody.data.unikey;
+    if(!key)throw new NeError("netease","取得 QR key 失敗，請再試一次。");
+    NE.qrKey=key;
+    const createBody=neBody(await neApi("login_qr_create",{key,qrimg:true},{noCookie:true}));
+    const qrimg=createBody.data&&createBody.data.qrimg;
+    if(!qrimg)throw new NeError("netease","產生 QR Code 失敗，請再試一次。");
+    img.src=qrimg;img.classList.remove("hidden");
+    status.textContent="等待掃描…請用網易雲 App 掃描上方 QR Code。";
+    btn.textContent="重新產生 QR Code";
+    NE.qrTimer=setInterval(nePollQr,2000);
+    nePollQr();
+  }catch(e){
+    btn.textContent="產生 QR Code";
+    if(!neHandleAuthError(e))neMsg(msg,e.message||"產生 QR Code 失敗。","err");
+  }finally{btn.disabled=false;}
+};
+async function nePollQr(){
+  if(!NE.qrKey||NE.view!=="login")return;
+  const status=$("#neQrStatus"),msg=$("#neQrMsg");
+  try{
+    const data=await neApi("login_qr_check",{key:NE.qrKey},{noCookie:true});
+    const body=data.body||{};
+    const code=body.code;
+    if(code===801){status.textContent="等待掃描…請用網易雲 App 掃描上方 QR Code。";}
+    else if(code===802){status.textContent="已掃描，請在手機上確認登入。";}
+    else if(code===800){
+      neStopQrPoll();
+      status.textContent="QR Code 已過期，請重新產生。";
+      $("#neQrBtn").textContent="重新產生 QR Code";
+    }else if(code===803){
+      neStopQrPoll();
+      const cookie=data.cookie||body.cookie||"";
+      if(!cookie){neMsg(msg,"登入未取得憑證，請重新產生 QR Code 再試。","err");return;}
+      status.textContent="登入成功！";
+      await neLoginSuccess(cookie);
+    }
+  }catch(e){
+    if(e.kind==="unauthorized"){neStopQrPoll();neHandleAuthError(e);}
+    /* transient network errors: keep polling */
+  }
+}
+async function neLoginSuccess(cookie){
+  NE.cookie=cookie;
+  neStore.set(NE_LS.cookie,cookie);
+  toast("網易雲登入成功");
+  neShowView("main");
+  neShowSub("home");
+  if(await neLoadAccount())await neLoadPlaylists();
+}
+$("#neLogout").onclick=()=>{
+  NE.cookie="";NE.uid=0;NE.playlists=[];NE.likedIds=new Set();
+  neStore.set(NE_LS.cookie,"");
+  neShowView("login");
+  toast("已登出網易雲");
+};
+
+/* ----- account & playlists ----- */
+async function neLoadAccount(){
+  try{
+    const body=neBody(await neApi("login_status",{}));
+    const data=body.data||{};
+    const profile=data.profile||body.profile||null;
+    const account=data.account||body.account||null;
+    if(!profile&&!account){
+      NE.cookie="";neStore.set(NE_LS.cookie,"");
+      neShowView("login");
+      neMsg($("#neSmsMsg"),"登入已過期，請重新登入。","err");
+      return false;
+    }
+    NE.uid=(profile&&profile.userId)||(account&&account.id)||0;
+    NE.nick=(profile&&profile.nickname)||"網易雲音樂";
+    NE.avatar=(profile&&profile.avatarUrl)||"";
+    $("#neNick").textContent=NE.nick;
+    const av=$("#neAvatar");
+    if(NE.avatar){av.src=neEscImg(NE.avatar,100);av.style.visibility="visible";}
+    else av.style.visibility="hidden";
+    if(NE.uid){
+      try{
+        const lb=neBody(await neApi("likelist",{uid:NE.uid}));
+        NE.likedIds=new Set((lb.ids||[]).map(Number));
+      }catch(e){/* hearts are optional */}
+    }
+    return true;
+  }catch(e){
+    if(neHandleAuthError(e))return false;
+    toast(e.message||"載入帳號失敗");
+    return false;
+  }
+}
+async function neLoadPlaylists(){
+  const box=$("#nePlaylists");
+  box.innerHTML='<div class="ne-empty"><span class="ne-spin"></span> 載入歌單中…</div>';
+  try{
+    const body=neBody(await neApi("user_playlist",{uid:NE.uid,limit:100,offset:0}));
+    NE.playlists=body.playlist||[];
+    box.innerHTML="";
+    if(!NE.playlists.length){
+      box.innerHTML='<div class="ne-empty">還沒有歌單。</div>';
+      return;
+    }
+    NE.playlists.forEach(pl=>{
+      const b=document.createElement("button");
+      b.className="ne-pl";
+      const img=document.createElement("img");
+      img.alt="";img.referrerPolicy="no-referrer";img.loading="lazy";img.onerror=()=>{img.style.visibility="hidden";};
+      img.src=neEscImg(pl.coverImgUrl,100);
+      const meta=document.createElement("div");meta.className="ne-plMeta";
+      const name=document.createElement("div");name.className="ne-plName";
+      name.textContent=pl.name||"未命名歌單";
+      const sub=document.createElement("div");sub.className="ne-plSub";
+      const mine=pl.creator&&Number(pl.creator.userId)===Number(NE.uid);
+      sub.textContent=(pl.trackCount||0)+" 首"+(mine?"・我建立的":"・收藏的歌單");
+      meta.append(name,sub);
+      const arrow=document.createElement("span");arrow.textContent="›";
+      arrow.style.color="var(--glass-muted)";arrow.style.fontSize="20px";
+      b.append(img,meta,arrow);
+      b.onclick=()=>neOpenPlaylist(pl);
+      box.appendChild(b);
+    });
+  }catch(e){
+    if(neHandleAuthError(e))return;
+    box.innerHTML="";
+    const d=document.createElement("div");d.className="ne-empty";
+    d.textContent="歌單載入失敗："+(e.message||"請稍後再試");
+    const retry=document.createElement("button");
+    retry.className="ne-btn glass";retry.textContent="重新載入";retry.style.marginTop="12px";
+    retry.onclick=neLoadPlaylists;
+    d.appendChild(document.createElement("br"));d.appendChild(retry);
+    box.appendChild(d);
+  }
+}
+function neNormalizeTrack(s){
+  if(!s)return null;
+  const artists=(s.ar||s.artists||[]).map(a=>a&&a.name).filter(Boolean).join(" / ");
+  const album=s.al||s.album||{};
+  return{
+    id:s.id,
+    name:s.name||"未知歌曲",
+    artists:artists||"未知歌手",
+    album:album.name||"",
+    cover:album.picUrl||s.picUrl||"",
+    dt:s.dt||s.duration||0
+  };
+}
+function neTrackRow(track,contextTracks,index){
+  const row=document.createElement("div");
+  row.className="ne-track";
+  row.setAttribute("role","button");
+  const isCurrent=NE.qIndex>=0&&NE.queue[NE.qIndex]&&
+    Number(NE.queue[NE.qIndex].id)===Number(track.id);
+  if(isCurrent)row.classList.add("playing");
+  const eq=document.createElement("span");eq.className="ne-eq";
+  eq.textContent=isCurrent?(neAudio.paused?"♪":"▶"):"";
+  const img=document.createElement("img");
+  img.alt="";img.referrerPolicy="no-referrer";img.loading="lazy";img.onerror=()=>{img.style.visibility="hidden";};
+  img.src=neEscImg(track.cover,100);
+  const meta=document.createElement("div");meta.className="ne-trackMeta";
+  const name=document.createElement("div");name.className="ne-trackName";
+  name.textContent=track.name;
+  const sub=document.createElement("div");sub.className="ne-trackSub";
+  sub.textContent=track.artists+(track.album?"・"+track.album:"");
+  meta.append(name,sub);
+  const dur=document.createElement("span");dur.className="ne-dur";
+  dur.textContent=neFmtDur(track.dt);
+  const heart=document.createElement("button");
+  heart.className="ne-heart"+(NE.likedIds.has(Number(track.id))?" on":"");
+  heart.textContent=NE.likedIds.has(Number(track.id))?"♥":"♡";
+  heart.setAttribute("aria-label","紅心收藏");
+  heart.onclick=ev=>{ev.stopPropagation();neToggleLike(track,heart);};
+  row.append(eq,img,meta,dur,heart);
+  row.onclick=()=>nePlayFromList(contextTracks,index);
+  return row;
+}
+function neRenderTracks(){
+  const box=$("#neTracks");
+  box.innerHTML="";
+  if(!NE.listTracks.length){
+    box.innerHTML='<div class="ne-empty">沒有歌曲。</div>';
+    return;
+  }
+  const frag=document.createDocumentFragment();
+  NE.listTracks.forEach((t,i)=>frag.appendChild(neTrackRow(t,NE.listTracks,i)));
+  box.appendChild(frag);
+}
+async function neOpenPlaylist(pl){
+  NE.listCtx={kind:"playlist",id:pl.id,title:pl.name||"歌單",
+    total:pl.trackCount||0,offset:0};
+  NE.listTracks=[];
+  $("#neListTitle").textContent=NE.listCtx.title;
+  $("#neListSub").textContent=(pl.trackCount||0)+" 首";
+  $("#neTracks").innerHTML='<div class="ne-empty"><span class="ne-spin"></span> 載入歌曲中…</div>';
+  $("#neLoadMore").classList.add("hidden");
+  neShowSub("list");
+  await neLoadMoreTracks(true);
+}
+async function neLoadMoreTracks(first){
+  const ctx=NE.listCtx;
+  if(!ctx||ctx.kind!=="playlist")return;
+  const btn=$("#neLoadMore");
+  btn.disabled=true;btn.textContent="載入中…";
+  try{
+    const body=neBody(await neApi("playlist_track_all",
+      {id:ctx.id,limit:500,offset:ctx.offset}));
+    const songs=(body.songs||[]).map(neNormalizeTrack).filter(Boolean);
+    NE.listTracks=NE.listTracks.concat(songs);
+    ctx.offset=NE.listTracks.length;
+    neRenderTracks();
+    const hasMore=ctx.total>NE.listTracks.length&&songs.length>0;
+    btn.classList.toggle("hidden",!hasMore);
+    $("#neListSub").textContent=ctx.total+" 首"+
+      (hasMore?"・已載入 "+NE.listTracks.length+" 首":"");
+  }catch(e){
+    if(neHandleAuthError(e))return;
+    if(first)$("#neTracks").innerHTML="";
+    toast("歌曲載入失敗："+(e.message||"請稍後再試"));
+    btn.classList.toggle("hidden",!(ctx.total>NE.listTracks.length));
+  }finally{
+    btn.disabled=false;btn.textContent="載入更多歌曲";
+  }
+}
+$("#neLoadMore").onclick=()=>neLoadMoreTracks(false);
+$("#neListBack").onclick=()=>neShowSub("home");
+async function neSearch(){
+  const kw=$("#neSearchInput").value.trim();
+  if(!kw)return;
+  NE.listCtx={kind:"search",title:"搜尋："+kw,total:0,offset:0};
+  NE.listTracks=[];
+  $("#neListTitle").textContent=NE.listCtx.title;
+  $("#neListSub").textContent="搜尋中…";
+  $("#neTracks").innerHTML='<div class="ne-empty"><span class="ne-spin"></span> 搜尋中…</div>';
+  $("#neLoadMore").classList.add("hidden");
+  neShowSub("list");
+  try{
+    const body=neBody(await neApi("cloudsearch",{keywords:kw,type:1,limit:30,offset:0}));
+    const songs=((body.result&&body.result.songs)||[]).map(neNormalizeTrack).filter(Boolean);
+    NE.listTracks=songs;
+    $("#neListSub").textContent=songs.length?("找到 "+songs.length+" 首"):"沒有找到相關歌曲";
+    neRenderTracks();
+  }catch(e){
+    if(neHandleAuthError(e))return;
+    $("#neTracks").innerHTML="";
+    $("#neListSub").textContent="";
+    toast("搜尋失敗："+(e.message||"請稍後再試"));
+  }
+}
+$("#neSearchBtn").onclick=neSearch;
+$("#neSearchInput").addEventListener("keydown",e=>{
+  if(e.key==="Enter"){e.preventDefault();neSearch();}
+});
+async function neToggleLike(track,btn){
+  const id=Number(track.id);
+  const nowLiked=NE.likedIds.has(id);
+  /* optimistic */
+  if(nowLiked)NE.likedIds.delete(id);else NE.likedIds.add(id);
+  neSyncHearts();
+  try{
+    neBody(await neApi("like",{id:track.id,like:!nowLiked}));
+    toast(nowLiked?"已取消紅心":"已加入我喜歡的音樂");
+  }catch(e){
+    if(nowLiked)NE.likedIds.add(id);else NE.likedIds.delete(id);
+    neSyncHearts();
+    if(!neHandleAuthError(e))toast("紅心操作失敗："+(e.message||"請稍後再試"));
+  }
+}
+function neSyncHearts(){
+  /* re-render visible lists cheaply by toggling classes via stored ids */
+  $$("#neTracks .ne-track, #neQueueList .ne-track").forEach(()=>{});
+  const cur=NE.queue[NE.qIndex];
+  const heart=$("#neNowHeart");
+  if(cur){
+    const on=NE.likedIds.has(Number(cur.id));
+    heart.classList.toggle("on",on);
+    heart.textContent=on?"♥":"♡";
+  }
+  if(NE.sub==="list")neRenderTracks();
+  if(NE.sub==="queue")neRenderQueue();
+}
+$("#neNowHeart").onclick=()=>{
+  const cur=NE.queue[NE.qIndex];
+  if(cur)neToggleLike(cur,$("#neNowHeart"));
+};
+
+/* ----- player ----- */
+function nePlayFromList(tracks,index){
+  NE.queue=tracks.slice();
+  NE.failStreak=0;
+  nePlayIndex(index,true);
+}
+async function nePlayIndex(index,autoplay){
+  if(index<0||index>=NE.queue.length)return;
+  NE.qIndex=index;
+  const track=NE.queue[index];
+  neUpdatePlayerUI();
+  neSaveQueue();
+  if(NE.sub==="list")neRenderTracks();
+  if(NE.sub==="queue")neRenderQueue();
+  NE.lyrics=[];NE.lyricForId=0;NE.lyricIdx=-1;
+  if(NE.sub==="lyric")neLoadLyrics(track);
+  if(!autoplay)return;
+  NE.loadingTrack=true;
+  $("#nePlayBtn").textContent="…";
+  try{
+    const body=neBody(await neApi("song_url_v1",{id:track.id,level:"exhigh"}));
+    const info=(body.data&&body.data[0])||{};
+    if(!info.url){
+      NE.loadingTrack=false;
+      NE.failStreak++;
+      toast("此歌曲無法播放（可能需要會員或地區限制）");
+      if(NE.failStreak<NE.queue.length&&NE.queue.length>1){
+        setTimeout(()=>{if(NE.qIndex===index)neStep(1,true);},900);
+      }else{
+        $("#nePlayBtn").textContent="▶";
+        if(NE.failStreak>=NE.queue.length)toast("佇列中的歌曲都無法播放，已停止");
+      }
+      return;
+    }
+    NE.failStreak=0;
+    neAudio.src=info.url;
+    if(NE.restoredPos>0){
+      const pos=NE.restoredPos;NE.restoredPos=0;
+      neAudio.addEventListener("loadedmetadata",function once(){
+        neAudio.removeEventListener("loadedmetadata",once);
+        try{neAudio.currentTime=pos;}catch(e){}
+      });
+    }
+    await neAudio.play();
+  }catch(e){
+    if(e&&e.name==="NotAllowedError"){
+      toast("點播放鍵開始播放");
+    }else if(!neHandleAuthError(e)){
+      toast("播放失敗："+((e&&e.message)||"請稍後再試"));
+    }
+  }finally{
+    NE.loadingTrack=false;
+    neUpdatePlayerUI();
+  }
+}
+function neStep(dir,auto){
+  if(!NE.queue.length)return;
+  let next;
+  if(NE.shuffle&&NE.queue.length>1){
+    do{next=Math.floor(Math.random()*NE.queue.length);}while(next===NE.qIndex);
+  }else{
+    next=NE.qIndex+dir;
+    if(next>=NE.queue.length){
+      if(auto&&NE.repeat==="off"){neAudio.pause();neUpdatePlayerUI();return;}
+      next=0;
+    }
+    if(next<0)next=NE.queue.length-1;
+  }
+  nePlayIndex(next,true);
+}
+$("#nePlayBtn").onclick=async()=>{
+  if(!NE.queue.length||NE.qIndex<0)return;
+  if(neAudio.paused){
+    if(!neAudio.src){nePlayIndex(NE.qIndex,true);return;}
+    try{await neAudio.play();}catch(e){toast("播放失敗，請再試一次");}
+  }else neAudio.pause();
+  neUpdatePlayerUI();
+};
+$("#neNextBtn").onclick=()=>{NE.failStreak=0;neStep(1,false);};
+$("#nePrevBtn").onclick=()=>{
+  NE.failStreak=0;
+  if(neAudio.currentTime>3&&!neAudio.paused){neAudio.currentTime=0;return;}
+  neStep(-1,false);
+};
+$("#neShuffleBtn").onclick=()=>{
+  NE.shuffle=!NE.shuffle;neSavePrefs();neUpdatePlayerUI();
+  toast(NE.shuffle?"隨機播放：開":"隨機播放：關");
+};
+$("#neRepeatBtn").onclick=()=>{
+  NE.repeat=NE.repeat==="all"?"one":(NE.repeat==="one"?"off":"all");
+  neSavePrefs();neUpdatePlayerUI();
+  toast("循環模式："+(NE.repeat==="all"?"全部循環":NE.repeat==="one"?"單曲循環":"不循環"));
+};
+$("#neProg").addEventListener("input",e=>{
+  if(neAudio.duration&&isFinite(neAudio.duration)){
+    $("#neCurTime").textContent=neFmtDur(e.target.value/1000*neAudio.duration*1000);
+  }
+});
+$("#neProg").addEventListener("change",e=>{
+  if(neAudio.duration&&isFinite(neAudio.duration)){
+    neAudio.currentTime=e.target.value/1000*neAudio.duration;
+  }
+});
+neAudio.addEventListener("play",neUpdatePlayerUI);
+neAudio.addEventListener("pause",()=>{neUpdatePlayerUI();neSaveQueue();});
+neAudio.addEventListener("loadedmetadata",neUpdatePlayerUI);
+neAudio.addEventListener("timeupdate",()=>{
+  if(neAudio.duration&&isFinite(neAudio.duration)){
+    if(document.activeElement!==$("#neProg"))
+      $("#neProg").value=Math.round(neAudio.currentTime/neAudio.duration*1000);
+    $("#neCurTime").textContent=neFmtDur(neAudio.currentTime*1000);
+    $("#neDurTime").textContent=neFmtDur(neAudio.duration*1000);
+  }
+  neSyncLyric();
+  if(!neAudio.paused&&Math.floor(neAudio.currentTime)%5===0)neSaveQueue();
+});
+neAudio.addEventListener("ended",()=>{
+  if(NE.repeat==="one"){
+    neAudio.currentTime=0;
+    neAudio.play().catch(()=>{});
+    return;
+  }
+  NE.failStreak=0;
+  neStep(1,true);
+});
+neAudio.addEventListener("error",()=>{
+  if(neAudio.src)toast("音訊載入失敗，可能是播放網址已過期，請重新點選歌曲");
+});
+function neUpdatePlayerUI(){
+  const track=NE.queue[NE.qIndex];
+  $("#nePlayer").classList.toggle("hidden",!track);
+  if(track){
+    $("#neNowName").textContent=track.name;
+    $("#neNowArtist").textContent=track.artists;
+    const cov=$("#neCover");cov.style.visibility="visible";cov.onerror=()=>{cov.style.visibility="hidden";};cov.src=neEscImg(track.cover,100);
+    $("#neDurTime").textContent=neFmtDur(track.dt);
+    if("mediaSession" in navigator){
+      try{
+        navigator.mediaSession.metadata=new MediaMetadata({
+          title:track.name,artist:track.artists,album:track.album||"",
+          artwork:track.cover?[{src:neEscImg(track.cover,300),sizes:"300x300"}]:[]
+        });
+        navigator.mediaSession.setActionHandler("play",()=>neAudio.play().catch(()=>{}));
+        navigator.mediaSession.setActionHandler("pause",()=>neAudio.pause());
+        navigator.mediaSession.setActionHandler("nexttrack",()=>neStep(1,false));
+        navigator.mediaSession.setActionHandler("previoustrack",()=>neStep(-1,false));
+      }catch(e){}
+    }
+  }
+  $("#nePlayBtn").textContent=NE.loadingTrack?"…":(neAudio.paused?"▶":"⏸");
+  $("#neShuffleBtn").classList.toggle("on",NE.shuffle);
+  const rb=$("#neRepeatBtn");
+  rb.classList.toggle("on",NE.repeat!=="off");
+  rb.innerHTML="↻"+(NE.repeat==="one"?'<span class="ne-badge">1</span>':"");
+  neSyncHeartsLight();
+}
+function neSyncHeartsLight(){
+  const cur=NE.queue[NE.qIndex];
+  const heart=$("#neNowHeart");
+  if(cur){
+    const on=NE.likedIds.has(Number(cur.id));
+    heart.classList.toggle("on",on);
+    heart.textContent=on?"♥":"♡";
+  }
+}
+function neSaveQueue(){
+  if(!NE.queue.length)return;
+  try{
+    neStore.set(NE_LS.queue,JSON.stringify({
+      queue:NE.queue.slice(0,500),index:NE.qIndex,
+      pos:neAudio.currentTime||0
+    }));
+  }catch(e){}
+}
+function neRestoreQueue(){
+  if(NE.queue.length)return;
+  try{
+    const saved=JSON.parse(neStore.get(NE_LS.queue)||"null");
+    if(saved&&Array.isArray(saved.queue)&&saved.queue.length){
+      NE.queue=saved.queue;
+      NE.qIndex=Math.min(Math.max(saved.index|0,0),NE.queue.length-1);
+      NE.restoredPos=saved.pos||0;
+      neUpdatePlayerUI(); /* paused; user taps play to resume */
+    }
+  }catch(e){}
+}
+
+/* ----- queue & lyrics views ----- */
+function neRenderQueue(){
+  const box=$("#neQueueList");
+  box.innerHTML="";
+  if(!NE.queue.length){
+    box.innerHTML='<div class="ne-empty">佇列是空的，先點一首歌播放。</div>';
+    return;
+  }
+  const frag=document.createDocumentFragment();
+  NE.queue.forEach((t,i)=>frag.appendChild(neTrackRow(t,NE.queue,i)));
+  box.appendChild(frag);
+}
+$("#neQueueBtn").onclick=()=>{
+  if(NE.sub==="queue"){neCloseSub();return;}
+  neRenderQueue();neShowSub("queue");
+};
+function neCloseSub(){
+  if(NE.view!=="main"){neShowView(NE.view);return;}
+  neShowSub(NE.subReturn);
+}
+$("#neQueueBack").onclick=neCloseSub;
+$("#neLyricBtn").onclick=()=>{
+  if(NE.sub==="lyric"){neCloseSub();return;}
+  neShowSub("lyric");
+  const track=NE.queue[NE.qIndex];
+  if(track)neLoadLyrics(track);
+};
+$("#neLyricBack").onclick=neCloseSub;
+function neParseLyric(text){
+  const lines=[];
+  String(text||"").split(/\r?\n/).forEach(raw=>{
+    const stamps=[...raw.matchAll(/\[(\d+):(\d+)(?:[.:](\d+))?\]/g)];
+    if(!stamps.length)return;
+    const content=raw.replace(/\[[^\]]*\]/g,"").trim();
+    stamps.forEach(m=>{
+      const t=(+m[1])*60+(+m[2])+((+("0."+(m[3]||"0")))||0);
+      lines.push({t,text:content});
+    });
+  });
+  return lines.sort((a,b)=>a.t-b.t);
+}
+async function neLoadLyrics(track){
+  $("#neLyricTitle").textContent=track.name;
+  $("#neLyricArtist").textContent=track.artists;
+  if(NE.lyricForId===Number(track.id)&&NE.lyrics.length){neRenderLyrics();return;}
+  const box=$("#neLyricList");
+  box.innerHTML='<div class="ne-empty"><span class="ne-spin"></span> 載入歌詞中…</div>';
+  try{
+    const body=neBody(await neApi("lyric",{id:track.id}));
+    if(body.nolyric||body.uncollected){
+      NE.lyrics=[];NE.lyricForId=Number(track.id);
+      box.innerHTML='<div class="ne-empty">這首歌沒有歌詞（純音樂）。</div>';
+      return;
+    }
+    const lrc=(body.lrc&&body.lrc.lyric)||"";
+    NE.lyrics=neParseLyric(lrc).filter(l=>l.text);
+    NE.lyricForId=Number(track.id);
+    NE.lyricIdx=-1;
+    if(!NE.lyrics.length){
+      box.innerHTML='<div class="ne-empty">這首歌沒有歌詞。</div>';
+      return;
+    }
+    neRenderLyrics();
+    neSyncLyric(true);
+  }catch(e){
+    if(neHandleAuthError(e))return;
+    box.innerHTML='<div class="ne-empty">歌詞載入失敗，請稍後再試。</div>';
+  }
+}
+function neRenderLyrics(){
+  const box=$("#neLyricList");
+  box.innerHTML="";
+  const frag=document.createDocumentFragment();
+  NE.lyrics.forEach((line,i)=>{
+    const d=document.createElement("div");
+    d.className="ne-lyric"+(i===NE.lyricIdx?" on":"");
+    d.textContent=line.text;
+    d.onclick=()=>{if(neAudio.src)neAudio.currentTime=line.t;};
+    frag.appendChild(d);
+  });
+  box.appendChild(frag);
+}
+function neSyncLyric(force){
+  if(NE.sub!=="lyric"||!NE.lyrics.length)return;
+  const t=neAudio.currentTime||0;
+  let idx=-1;
+  for(let i=0;i<NE.lyrics.length;i++){
+    if(NE.lyrics[i].t<=t)idx=i;else break;
+  }
+  if(idx===NE.lyricIdx&&!force)return;
+  NE.lyricIdx=idx;
+  const rows=$$("#neLyricList .ne-lyric");
+  rows.forEach((r,i)=>r.classList.toggle("on",i===idx));
+  if(idx>=0&&rows[idx])
+    rows[idx].scrollIntoView({block:"center",behavior:force?"auto":"smooth"});
+}
 
 /* ---------- settings ---------- */
 function openSettings(o){
