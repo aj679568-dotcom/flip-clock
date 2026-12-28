@@ -100,7 +100,23 @@ body.idle #locLabel{opacity:0}
 .tb.land{color:var(--accent)}
 .tb.land.on{background:var(--accent);color:#111}
 .tb-sep{width:1px;height:24px;background:rgba(255,255,255,.35);margin:0 3px;flex:none}
-@media (max-width:560px){.tb{padding:9px 10px;font-size:14px}.tb.icon{padding:9px 8px}}
+@media (max-width:560px){.tb{padding:8px 7px;font-size:13px}.tb.icon{padding:8px 6px}.tb-sep{margin:0}}
+#musicPanel{position:absolute;inset:0;z-index:25;display:flex;flex-direction:column;gap:12px;padding:calc(env(safe-area-inset-top,0px) + 16px) calc(env(safe-area-inset-right,0px) + 16px) calc(env(safe-area-inset-bottom,0px) + 16px) calc(env(safe-area-inset-left,0px) + 16px);background:linear-gradient(160deg,rgba(10,14,24,.55),rgba(10,14,24,.78));backdrop-filter:blur(26px) saturate(150%);-webkit-backdrop-filter:blur(26px) saturate(150%);opacity:0;visibility:hidden;transform:translateY(4%);pointer-events:none;transition:opacity .45s ease,transform .45s cubic-bezier(.22,1,.36,1),visibility 0s linear .45s;touch-action:auto}
+body.rotated #musicPanel{padding:16px}
+#musicPanel.open{opacity:1;visibility:visible;transform:translateY(0);pointer-events:auto;transition:opacity .45s ease,transform .45s cubic-bezier(.22,1,.36,1)}
+#musicHead{display:flex;align-items:center;gap:14px;flex:none}
+#musicTitle{font-size:19px;font-weight:700;letter-spacing:.12em;text-shadow:0 2px 12px rgba(0,0,0,.5);white-space:nowrap}
+#musicHint{flex:1;font-size:13px;color:var(--glass-muted);text-shadow:0 1px 8px rgba(0,0,0,.5)}
+@media (max-width:560px){#musicHint{display:none}}
+#closeMusic{margin-left:auto;padding:10px 20px;border-radius:99px;font-size:15px;font-weight:700;white-space:nowrap}
+#closeMusic:active{transform:scale(.95)}
+#musicFrameWrap{flex:1;min-height:0;border-radius:24px;overflow:hidden;border:1px solid var(--glass-border);box-shadow:var(--card-shadow);background:#0b0f17}
+#musicFrameWrap iframe{width:100%;height:100%;border:0;display:block;background:#0b0f17;touch-action:auto}
+#musicPill{position:absolute;right:calc(env(safe-area-inset-right,0px) + 20px);bottom:calc(env(safe-area-inset-bottom,0px) + 96px);z-index:19;padding:10px 18px;border-radius:99px;font-size:15px;font-weight:700;opacity:0;visibility:hidden;transform:translateY(10px);pointer-events:none;transition:opacity .5s,transform .5s,visibility 0s linear .5s}
+body.rotated #musicPill{right:20px;bottom:96px}
+#musicPill.show{opacity:1;visibility:visible;transform:translateY(0);pointer-events:auto;transition:opacity .5s,transform .5s}
+#musicPill:active{transform:scale(.95)}
+body.idle #musicPill.show{opacity:0;transform:translateY(160%);pointer-events:none}
 #settings{position:absolute;top:0;right:0;height:100%;width:min(360px,88cqw);z-index:30;transform:translateX(105%);transition:transform .5s cubic-bezier(.22,1,.36,1);border-radius:28px 0 0 28px;padding:calc(env(safe-area-inset-top,0px) + 22px) 22px calc(env(safe-area-inset-bottom,0px) + 22px);overflow-y:auto;touch-action:pan-y}
 body.rotated #settings{padding:22px}
 #settings.open{transform:translateX(0)}
@@ -156,6 +172,7 @@ body.rotated #toast{top:26px}
   </div>
 
   <div id="locLabel"><span id="locName"></span><span id="dots"></span></div>
+  <button id="musicPill" class="glass" title="回到音樂播放器（播放與音量在面板內控制）">♪ 音樂</button>
   <div id="toast" class="glass"></div>
 
   <nav id="toolbar" class="glass" aria-label="工具列">
@@ -163,12 +180,22 @@ body.rotated #toast{top:26px}
     <button class="tb" data-mode="focus">專注</button>
     <button class="tb" data-mode="timer">計時</button>
     <button class="tb" data-mode="stopwatch">碼錶</button>
+    <button class="tb" id="openMusic" aria-pressed="false" title="開啟 Mineradio 音樂播放器">♪ 音樂</button>
     <div class="tb-sep"></div>
     <button class="tb icon" id="prevBg" aria-label="上一張背景">‹</button>
     <button class="tb icon" id="nextBg" aria-label="下一張背景">›</button>
     <button class="tb land" id="landBtn">⤢ 橫向</button>
     <button class="tb icon" id="openSettings" aria-label="設定">⚙</button>
   </nav>
+
+  <section id="musicPanel" aria-label="音樂播放器" aria-hidden="true">
+    <div id="musicHead">
+      <div id="musicTitle">♪ 音樂</div>
+      <div id="musicHint">Mineradio 播放器・播放與音量在面板內控制，回到時鐘後音樂會繼續播放</div>
+      <button id="closeMusic" class="glass">回到時鐘</button>
+    </div>
+    <div id="musicFrameWrap"></div>
+  </section>
 
   <aside id="settings" class="glass" aria-label="設定">
     <button id="closeSettings" class="glass" aria-label="關閉設定">✕</button>
@@ -423,7 +450,7 @@ function poke(){
   clearTimeout(idleTimer);
   if(!S.autoHide)return;
   idleTimer=setTimeout(()=>{
-    if(settingsOpen||toolbarHeld||$("#toolbar").matches(":hover")||
+    if(settingsOpen||musicOpen||toolbarHeld||$("#toolbar").matches(":hover")||
        $("#toolbar").contains(document.activeElement)){poke();return;}
     document.body.classList.add("idle");
   },5000);
@@ -434,6 +461,41 @@ const toolbar=$("#toolbar");
 toolbar.addEventListener("pointerdown",()=>{toolbarHeld=true;});
 ["pointerup","pointercancel","pointerleave"].forEach(ev=>
   toolbar.addEventListener(ev,()=>{toolbarHeld=false;poke();}));
+
+/* ---------- music (Mineradio embed) ---------- */
+let musicOpen=false,musicLoaded=false,musicHintShown=false;
+function openMusic(){
+  if(!musicLoaded){
+    musicLoaded=true;
+    const f=document.createElement("iframe");
+    f.src="https://mineradio.art";
+    f.title="Mineradio 音樂播放器";
+    f.setAttribute("allow","autoplay; encrypted-media; fullscreen");
+    f.setAttribute("referrerpolicy","strict-origin-when-cross-origin");
+    f.setAttribute("allowfullscreen","");
+    $("#musicFrameWrap").appendChild(f);
+  }
+  musicOpen=true;
+  const panel=$("#musicPanel");
+  panel.classList.add("open");panel.setAttribute("aria-hidden","false");
+  $("#musicPill").classList.remove("show");
+  $("#openMusic").setAttribute("aria-pressed","true");
+  poke();
+}
+function closeMusic(){
+  musicOpen=false;
+  const panel=$("#musicPanel");
+  panel.classList.remove("open");panel.setAttribute("aria-hidden","true");
+  /* iframe stays in DOM and merely becomes invisible, so playback continues */
+  if(musicLoaded)$("#musicPill").classList.add("show");
+  $("#openMusic").setAttribute("aria-pressed","false");
+  if(musicLoaded&&!musicHintShown){musicHintShown=true;toast("音樂會在背景繼續播放，點 ♪ 音樂 回到播放器");}
+  poke();
+}
+$("#openMusic").onclick=openMusic;
+$("#closeMusic").onclick=closeMusic;
+$("#musicPill").onclick=openMusic;
+
 
 /* ---------- settings ---------- */
 function openSettings(o){
@@ -529,7 +591,7 @@ window.addEventListener("orientationchange",()=>setTimeout(applyRotation,60));
 /* ---------- swipe + keys ---------- */
 let touchX=null,touchY=null;
 document.addEventListener("touchstart",e=>{
-  if(e.target.closest("#toolbar,#settings,#lapList"))return;
+  if(e.target.closest("#toolbar,#settings,#lapList,#musicPanel,#musicPill"))return;
   touchX=e.touches[0].clientX;touchY=e.touches[0].clientY;
 },{passive:true});
 document.addEventListener("touchend",e=>{
@@ -543,7 +605,7 @@ document.addEventListener("keydown",e=>{
   if(e.key==="l"||e.key==="L")toggleLandscape();
   else if(e.key==="ArrowRight")stepBg(1);
   else if(e.key==="ArrowLeft")stepBg(-1);
-  else if(e.key==="Escape")openSettings(false);
+  else if(e.key==="Escape"){if(musicOpen)closeMusic();else openSettings(false);}else if(e.key==="m"||e.key==="M"){musicOpen?closeMusic():openMusic();}
 });
 
 /* ---------- init ---------- */
