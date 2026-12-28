@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="翻頁時鐘">
 <meta name="theme-color" content="#05080e">
-<meta name="app-version" content="2026-12-28.7">
+<meta name="app-version" content="2026-12-28.8">
 <meta http-equiv="Cache-Control" content="no-cache">
 <link rel="preconnect" href="https://m701.music.126.net" crossorigin>
 <link rel="preconnect" href="https://p1.music.126.net" crossorigin>
@@ -164,6 +164,9 @@ body.rotated #toast{top:26px}
 .ne-seg{display:flex;background:rgba(0,0,0,.28);border-radius:16px;padding:3px;gap:3px;margin:14px 0}
 .ne-seg button{flex:1;min-height:44px;border-radius:13px;font-size:15px;font-weight:700;color:var(--glass-muted)}
 .ne-seg button.sel{background:rgba(255,255,255,.9);color:#111}
+.ne-seg button.attn{color:#F5B544;box-shadow:inset 0 0 0 2px #F5B544;animation:neAttn 1.2s ease-in-out 3}
+@keyframes neAttn{0%,100%{box-shadow:inset 0 0 0 2px rgba(245,181,68,.35)}50%{box-shadow:inset 0 0 0 2px #F5B544,0 0 14px rgba(245,181,68,.45)}}
+@media (prefers-reduced-motion:reduce){.ne-seg button.attn{animation:none}}
 .ne-row{display:flex;gap:10px;align-items:stretch}
 .ne-row .ne-input{flex:1;min-width:0}
 .ne-row .ne-btn{flex:none}
@@ -646,6 +649,7 @@ body.fluid .flip,body.fluid #npCover{box-shadow:0 8px 22px rgba(0,0,0,.35)}
                 <input class="ne-input ne-ct" id="neCtCode" type="tel" inputmode="numeric" value="86" aria-label="國碼">
                 <input class="ne-input" id="nePhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="手機號碼">
               </div>
+              <p style="margin:8px 2px 0;font-size:13px;opacity:.65">台灣號碼可直接填 09 開頭，系統會自動去掉開頭的 0 再送出。</p>
             </div>
             <div class="ne-field">
               <label for="neCaptcha">簡訊驗證碼</label>
@@ -1211,13 +1215,38 @@ async function neApi(action,params,opts){
     throw e;
   }
 }
+const NE_RISK_CODES=new Set([-462,460,-460]);
+const NE_RISK_MSG="網易雲要求額外驗證，簡訊登入暫時被擋，請改用 QR Code 掃碼登入。";
+function neIsRiskError(e){
+  return !!(e&&e.body&&NE_RISK_CODES.has(Number(e.body.code)));
+}
 function neBody(data){
   const b=(data&&data.body)||{};
   if(b.code!==undefined&&b.code!==200&&b.code!==800&&b.code!==801&&b.code!==802&&b.code!==803){
+    if(NE_RISK_CODES.has(Number(b.code)))
+      throw new NeError("netease",NE_RISK_MSG,b);
     const m=b.message||b.msg||("網易雲回傳錯誤（"+b.code+"）");
     throw new NeError("netease",String(m),b);
   }
   return b;
+}
+function neNormalizePhone(rawPhone,rawCt){
+  let ct=String(rawCt||"").replace(/[^0-9]/g,"")||"86";
+  let phone=String(rawPhone||"").replace(/[\s\-()]/g,"");
+  if(phone.startsWith("+"))phone=phone.slice(1);
+  phone=phone.replace(/[^0-9]/g,"");
+  if(ct==="886"){
+    if(phone.startsWith("886")&&phone.length>9)phone=phone.slice(3);
+    if(phone.startsWith("0"))phone=phone.slice(1);
+  }
+  return {phone,ct};
+}
+function neSuggestQr(e,msg){
+  if(!neIsRiskError(e))return false;
+  neMsg(msg,NE_RISK_MSG,"err");
+  const qrBtn=document.querySelector('#neLoginSeg button[data-method="qr"]');
+  if(qrBtn){qrBtn.classList.remove("attn");void qrBtn.offsetWidth;qrBtn.classList.add("attn");}
+  return true;
 }
 function neHandleAuthError(e){
   if(e&&e.kind==="unauthorized"){
@@ -1319,7 +1348,7 @@ $("#neLoginSetup").onclick=()=>{neShowView("setup");neMsg($("#neSetupMsg"),"");}
 
 /* ----- login: SMS ----- */
 $$("#neLoginSeg button").forEach(b=>b.onclick=()=>{
-  $$("#neLoginSeg button").forEach(x=>x.classList.toggle("sel",x===b));
+  $$("#neLoginSeg button").forEach(x=>{x.classList.toggle("sel",x===b);x.classList.remove("attn");});
   const qr=b.dataset.method==="qr";
   $("#neSmsForm").classList.toggle("hidden",qr);
   $("#neQrForm").classList.toggle("hidden",!qr);
@@ -1327,7 +1356,8 @@ $$("#neLoginSeg button").forEach(b=>b.onclick=()=>{
 });
 $("#neSendCaptcha").onclick=async()=>{
   const btn=$("#neSendCaptcha"),msg=$("#neSmsMsg");
-  const phone=$("#nePhone").value.trim(),ct=$("#neCtCode").value.trim()||"86";
+  const {phone,ct}=neNormalizePhone($("#nePhone").value,$("#neCtCode").value);
+  $("#nePhone").value=phone;$("#neCtCode").value=ct;
   if(!phone){neMsg(msg,"請先輸入手機號碼。","err");return;}
   btn.disabled=true;btn.textContent="傳送中…";neMsg(msg,"");
   try{
@@ -1343,12 +1373,13 @@ $("#neSendCaptcha").onclick=async()=>{
     },1000);
   }catch(e){
     btn.disabled=false;btn.textContent="傳送驗證碼";
-    if(!neHandleAuthError(e))neMsg(msg,e.message||"驗證碼傳送失敗，請確認號碼與國碼。","err");
+    if(!neSuggestQr(e,msg)&&!neHandleAuthError(e))neMsg(msg,e.message||"驗證碼傳送失敗，請確認號碼與國碼。","err");
   }
 };
 $("#neSmsLoginBtn").onclick=async()=>{
   const btn=$("#neSmsLoginBtn"),msg=$("#neSmsMsg");
-  const phone=$("#nePhone").value.trim(),ct=$("#neCtCode").value.trim()||"86";
+  const {phone,ct}=neNormalizePhone($("#nePhone").value,$("#neCtCode").value);
+  $("#nePhone").value=phone;$("#neCtCode").value=ct;
   const captcha=$("#neCaptcha").value.trim();
   if(!phone||!captcha){neMsg(msg,"請輸入手機號碼和驗證碼。","err");return;}
   btn.disabled=true;btn.innerHTML='<span class="ne-spin"></span> 登入中…';neMsg(msg,"");
@@ -1359,7 +1390,7 @@ $("#neSmsLoginBtn").onclick=async()=>{
     if(!cookie)throw new NeError("netease","登入未取得憑證，請再試一次。");
     await neLoginSuccess(cookie);
   }catch(e){
-    if(!neHandleAuthError(e))neMsg(msg,e.message||"登入失敗，請確認驗證碼是否正確或已過期。","err");
+    if(!neSuggestQr(e,msg)&&!neHandleAuthError(e))neMsg(msg,e.message||"登入失敗，請確認驗證碼是否正確或已過期。","err");
   }finally{
     btn.disabled=false;btn.textContent="登入";
   }
@@ -2559,7 +2590,7 @@ setInterval(tickClock,250);
 
 
 /* ---------- auto-update check (iOS home-screen cache) ---------- */
-const APP_VERSION='2026-12-28.7';
+const APP_VERSION='2026-12-28.8';
 (function(){
   const FLAG='flipclock.updateReloadedFor';
   function flagGet(){try{return sessionStorage.getItem(FLAG);}catch(e){return null;}}
