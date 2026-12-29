@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="翻頁時鐘">
 <meta name="theme-color" content="#05080e">
-<meta name="app-version" content="2026-12-29.4">
+<meta name="app-version" content="2026-12-29.5">
 <meta http-equiv="Cache-Control" content="no-cache">
 <link rel="preconnect" href="https://m701.music.126.net" crossorigin>
 <link rel="preconnect" href="https://p1.music.126.net" crossorigin>
@@ -552,17 +552,12 @@ body.fluid .flip,body.fluid #npCover{box-shadow:0 8px 22px rgba(0,0,0,.35)}
 body.rotated #content{padding:2cqh 3cqw}
 #clockView{display:flex;flex-direction:column;align-items:center;position:relative}
 #dateLine{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(100% + 2.2cqh);margin:0;text-align:center;width:max-content;max-width:92cqw}
-/* location label: bottom-right, no dots; avoids toolbar / mini player / docked ball */
-#locLabel{left:auto;right:calc(env(safe-area-inset-right,0px) + 20px);bottom:calc(env(safe-area-inset-bottom,0px) + 88px);text-align:right;justify-content:flex-end;pointer-events:none;transition:opacity .6s,bottom .45s cubic-bezier(.32,.72,0,1),right .45s cubic-bezier(.32,.72,0,1)}
-body.rotated #locLabel{left:auto;right:20px;bottom:88px}
-/* toolbar hidden: settle into the corner, subtle */
+/* location label: bottom-left, no dots; ball docks bottom-right so no conflict */
+#locLabel{left:calc(env(safe-area-inset-left,0px) + 20px);right:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 88px);text-align:left;justify-content:flex-start;pointer-events:none;transition:opacity .6s,bottom .45s cubic-bezier(.32,.72,0,1)}
+body.rotated #locLabel{left:20px;right:auto;bottom:88px}
+/* toolbar hidden: settle into the bottom-left corner, subtle */
 body.idle #locLabel{opacity:.55;bottom:calc(env(safe-area-inset-bottom,0px) + 18px)}
 body.rotated.idle #locLabel{bottom:18px}
-/* docked vinyl ball owns the corner: label shifts left of it */
-body:has(#musicPill.mini.ball.docked) #locLabel{right:calc(env(safe-area-inset-right,0px) + 88px)}
-body.rotated:has(#musicPill.mini.ball.docked) #locLabel{right:88px}
-body.idle:has(#musicPill.mini.ball.docked) #locLabel{bottom:calc(env(safe-area-inset-bottom,0px) + 34px)}
-body.rotated.idle:has(#musicPill.mini.ball.docked) #locLabel{bottom:34px}
 /* expanded mini player / music pill: label floats above them */
 body:has(#musicPill.mini.show:not(.ball)) #locLabel{bottom:calc(env(safe-area-inset-bottom,0px) + 164px)}
 body.rotated:has(#musicPill.mini.show:not(.ball)) #locLabel{bottom:164px}
@@ -2659,7 +2654,7 @@ setInterval(tickClock,250);
 
 
 /* ---------- auto-update check (iOS home-screen cache) ---------- */
-const APP_VERSION='2026-12-29.4';
+const APP_VERSION='2026-12-29.5';
 (function(){
   const FLAG='flipclock.updateReloadedFor';
   function flagGet(){try{return sessionStorage.getItem(FLAG);}catch(e){return null;}}
