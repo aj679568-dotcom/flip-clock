@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="翻頁時鐘">
 <meta name="theme-color" content="#05080e">
-<meta name="app-version" content="2026-12-29.5">
+<meta name="app-version" content="2026-12-30.1">
 <meta http-equiv="Cache-Control" content="no-cache">
 <link rel="preconnect" href="https://m701.music.126.net" crossorigin>
 <link rel="preconnect" href="https://p1.music.126.net" crossorigin>
@@ -845,7 +845,8 @@ const BGS=[
 ];
 const DEFAULTS={h24:true,seconds:false,date:true,sound:false,theme:"liquid",bgInterval:20,bgRandom:false,dark:28,blur:0,autoHide:true,nightAuto:true,wake:false,fluid:false,digitScale:100,bgIndex:0};
 let S={...DEFAULTS};
-try{Object.assign(S,JSON.parse(localStorage.getItem("flipClockSettings.v1")||"{}"));}catch(e){}
+try{const _saved=JSON.parse(localStorage.getItem("flipClockSettings.v1")||"{}");
+  if(_saved&&typeof _saved==="object"&&!Array.isArray(_saved))Object.assign(S,_saved);}catch(e){}
 /* sanitize persisted settings (corrupt / out-of-range values) */
 (function(){
   const clamp=(v,lo,hi,d)=>{v=Number(v);return isFinite(v)?Math.min(hi,Math.max(lo,v)):d;};
@@ -907,15 +908,15 @@ function tickClock(){
   if(S.seconds)setFlip($("#flipS"),pad(now.getSeconds()));
   if(lastMinute!==null&&now.getMinutes()!==lastMinute&&S.sound)click();
   lastMinute=now.getMinutes();
-  const dl=$("#dateLine"),disp=S.date?"":"none";
+  const dl=$("#dateLine"),disp=(S.date||ampm)?"":"none";
   if(dl.style.display!==disp)dl.style.display=disp;
-  const dateHtml=(ampm?'<span id="ampm">'+ampm+"</span>　":"")+
-    now.getFullYear()+" 年 "+(now.getMonth()+1)+" 月 "+now.getDate()+" 日・"+WEEK[now.getDay()];
+  const dateHtml=(ampm?'<span id="ampm">'+ampm+"</span>"+(S.date?"　":""):"")+
+    (S.date?now.getFullYear()+" 年 "+(now.getMonth()+1)+" 月 "+now.getDate()+" 日・"+WEEK[now.getDay()]:"");
   if(dl._html!==dateHtml){dl._html=dateHtml;dl.innerHTML=dateHtml;}
 }
 
 /* ---------- background ---------- */
-let bgIdx=Math.min(Math.max(S.bgIndex|0,0),BGS.length-1),bgFront=$("#bgA"),bgBack=$("#bgB"),bgTimer=null;
+let bgIdx=Math.min(Math.max(S.bgIndex|0,0),BGS.length-1),bgFront=$("#bgA"),bgBack=$("#bgB"),bgTimer=null,bgShownIdx=-1;
 const reduceMotion=()=>window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 function applyBgFx(){
   $("#shade").style.opacity=S.dark/100;
@@ -930,7 +931,12 @@ function showBg(i){
   bgIdx=(i+BGS.length)%BGS.length;S.bgIndex=bgIdx;save();
   $("#locName").textContent=BGS[bgIdx].name;
   const myIdx=bgIdx,img=new Image();
-  img.onload=img.onerror=()=>{if(bgIdx===myIdx)showPhotoLayer(BGS[myIdx].url);};
+  img.onload=()=>{if(bgIdx===myIdx){bgShownIdx=myIdx;showPhotoLayer(BGS[myIdx].url);}};
+  img.onerror=()=>{ /* keep the previous photo and its label; bgIdx stays
+                       advanced so the next step moves past the dead URL */
+    if(bgIdx===myIdx&&bgShownIdx>=0&&bgShownIdx!==myIdx)
+      $("#locName").textContent=BGS[bgShownIdx].name;
+  };
   img.src=BGS[bgIdx].url;
   const pre=new Image();pre.src=BGS[(bgIdx+1)%BGS.length].url;
 }
@@ -982,12 +988,13 @@ function setupTool(kind){
     [1,3,5,10,15,30].forEach(min=>{
       const b=document.createElement("button");b.className="preset glass"+(min===5?" sel":"");
       b.textContent=min+" 分";
-      b.onclick=()=>{tool.total=tool.remain=min*60*1000;tool.running=false;
-        $$("#presetRow .preset").forEach(x=>x.classList.toggle("sel",x===b));drawTool();poke();};
+      b.onclick=()=>{tool.total=tool.remain=min*60*1000;tool.running=false;cancelAnimationFrame(tool.raf);
+        $$("#presetRow .preset").forEach(x=>x.classList.toggle("sel",x===b));
+        toolButtons([["開始",startCount,true],["重設",()=>setupTool("timer")]]);drawTool();poke();};
       presets.appendChild(b);
     });
     const inp=document.createElement("input");inp.id="customMin";inp.type="number";inp.min="1";inp.max="999";inp.placeholder="自訂分";
-    inp.onchange=()=>{const v=Math.max(1,Math.min(999,+inp.value||0));if(v){tool.total=tool.remain=v*60*1000;tool.running=false;drawTool();}};
+    inp.onchange=()=>{const v=Math.max(1,Math.min(999,+inp.value||0));if(v){tool.total=tool.remain=v*60*1000;tool.running=false;cancelAnimationFrame(tool.raf);$$("#presetRow .preset").forEach(x=>x.classList.remove("sel"));toolButtons([["開始",startCount,true],["重設",()=>setupTool("timer")]]);drawTool();poke();}};
     presets.appendChild(inp);
     toolButtons([["開始",startCount,true],["重設",()=>setupTool("timer")]]);
   }else{
@@ -2111,10 +2118,13 @@ function neRestoreQueue(){
   try{
     const saved=JSON.parse(neStore.get(NE_LS.queue)||"null");
     if(saved&&Array.isArray(saved.queue)&&saved.queue.length){
-      NE.queue=saved.queue.filter(t=>t&&t.id&&t.name).slice(0,500);
+      NE.queue=saved.queue.filter(t=>t&&t.id&&t.name).slice(0,500).map(t=>({
+        id:t.id,name:String(t.name),artists:String(t.artists||"未知歌手"),
+        album:String(t.album||""),cover:typeof t.cover==="string"?t.cover:"",
+        dt:isFinite(+t.dt)&&+t.dt>0?+t.dt:0}));
       if(!NE.queue.length)return;
       NE.qIndex=Math.min(Math.max(saved.index|0,0),NE.queue.length-1);
-      NE.restoredPos=saved.pos||0;
+      NE.restoredPos=isFinite(+saved.pos)&&+saved.pos>0?+saved.pos:0;
       neUpdatePlayerUI(); /* paused; user taps play to resume */
     }
   }catch(e){}
@@ -2654,9 +2664,10 @@ setInterval(tickClock,250);
 
 
 /* ---------- auto-update check (iOS home-screen cache) ---------- */
-const APP_VERSION='2026-12-29.5';
+const APP_VERSION='2026-12-30.1';
 (function(){
   const FLAG='flipclock.updateReloadedFor';
+  let lastCheck=0,pendingRemote='';
   function flagGet(){try{return sessionStorage.getItem(FLAG);}catch(e){return null;}}
   function flagSet(v){try{sessionStorage.setItem(FLAG,v);}catch(e){}}
   function flagClear(){try{sessionStorage.removeItem(FLAG);}catch(e){}}
@@ -2666,9 +2677,11 @@ const APP_VERSION='2026-12-29.5';
     location.reload();
   }
   async function check(){
+    if(Date.now()-lastCheck<10*60*1000)return;
     try{
       if(location.protocol==='file:')return;
       if(!navigator.onLine||document.visibilityState!=='visible')return;
+      lastCheck=Date.now();
       const res=await fetch(location.pathname+'?vcheck='+Date.now(),{cache:'no-store'});
       if(!res||!res.ok)return;
       const html=await res.text();
@@ -2680,24 +2693,26 @@ const APP_VERSION='2026-12-29.5';
       if(flagGet()===remote)return;
       /* Never interrupt NetEase playback: wait until the user pauses. */
       if(typeof neAudio!=='undefined'&&neAudio&&!neAudio.paused&&!neAudio.ended){
-        neAudio.addEventListener('pause',function once(){
-          neAudio.removeEventListener('pause',once);
-          if(document.visibilityState==='visible')reloadFor(remote);
-        });
+        if(pendingRemote!==remote){
+          pendingRemote=remote;
+          neAudio.addEventListener('pause',function once(){
+            neAudio.removeEventListener('pause',once);
+            if(document.visibilityState==='visible')reloadFor(pendingRemote);
+          });
+        }
         return;
       }
       if(document.visibilityState==='visible')reloadFor(remote);
     }catch(e){/* fail silently */}
   }
   window.__checkAppUpdate=check;
-  setTimeout(function(){
-    if(document.visibilityState==='visible'){check();return;}
-    document.addEventListener('visibilitychange',function once(){
-      if(document.visibilityState!=='visible')return;
-      document.removeEventListener('visibilitychange',once);
-      check();
-    });
-  },3000);
+  setTimeout(check,3000);
+  /* Clock stays open for days on the home screen: re-check periodically
+     and when returning to the foreground (throttled inside check()). */
+  setInterval(check,15*60*1000);
+  document.addEventListener('visibilitychange',function(){
+    if(document.visibilityState==='visible')check();
+  });
 })();
 </script>
 </body>
