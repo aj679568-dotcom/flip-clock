@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="翻頁時鐘">
 <meta name="theme-color" content="#05080e">
-<meta name="app-version" content="2026-12-29.2">
+<meta name="app-version" content="2026-12-29.3">
 <meta http-equiv="Cache-Control" content="no-cache">
 <link rel="preconnect" href="https://m701.music.126.net" crossorigin>
 <link rel="preconnect" href="https://p1.music.126.net" crossorigin>
@@ -552,6 +552,11 @@ body.fluid .flip,body.fluid #npCover{box-shadow:0 8px 22px rgba(0,0,0,.35)}
   #clockRow:has(#flipS:not(.hidden)) .flip.small .half span,
   #clockRow:has(#flipS:not(.hidden)) .flip.small .flap span{font-size:min(calc(13cqh*var(--dscale,1)),calc(19cqw*var(--dscale,1)),14.5cqh,24cqw)}
 }
+/* true optical centering: symmetric safe-area padding (notch side must not push clock), date centered over group */
+#content{padding:calc(max(env(safe-area-inset-top,0px),env(safe-area-inset-bottom,0px)) + 2cqh) calc(max(env(safe-area-inset-left,0px),env(safe-area-inset-right,0px)) + 3cqw)}
+body.rotated #content{padding:2cqh 3cqw}
+#clockView{display:flex;flex-direction:column;align-items:center;position:relative}
+#dateLine{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(100% + 2.2cqh);margin:0;text-align:center;width:max-content;max-width:92cqw}
 </style>
 </head>
 <body data-theme="liquid">
@@ -2637,7 +2642,7 @@ $("#miniPrev").onclick=e=>{e.stopPropagation();$("#nePrevBtn").click();};
 })();
 
 /* anti-burn-in: nudge clock group once a minute (cheap, no continuous repaint) */
-(function(){let d=0;setInterval(()=>{d=d?0:1;const v=$("#clockView");if(v)v.style.transform=d?"translate(2px,2px)":"translate(-2px,-2px)";},60000);})();
+(function(){let d=0;setInterval(()=>{d=d?0:1;const v=$("#clockView");if(v)v.style.transform=d?"translate(1px,1px)":"translate(-1px,-1px)";},60000);})();
 
 /* ---------- init ---------- */
 showBg(bgIdx);restartBgTimer();applyBgFx();tickClock();syncLandBtn();applyWake();poke();
@@ -2645,7 +2650,7 @@ setInterval(tickClock,250);
 
 
 /* ---------- auto-update check (iOS home-screen cache) ---------- */
-const APP_VERSION='2026-12-29.2';
+const APP_VERSION='2026-12-29.3';
 (function(){
   const FLAG='flipclock.updateReloadedFor';
   function flagGet(){try{return sessionStorage.getItem(FLAG);}catch(e){return null;}}
