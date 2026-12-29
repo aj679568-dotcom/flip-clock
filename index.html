@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="翻頁時鐘">
 <meta name="theme-color" content="#05080e">
-<meta name="app-version" content="2026-12-29.1">
+<meta name="app-version" content="2026-12-29.2">
 <meta http-equiv="Cache-Control" content="no-cache">
 <link rel="preconnect" href="https://m701.music.126.net" crossorigin>
 <link rel="preconnect" href="https://p1.music.126.net" crossorigin>
@@ -90,7 +90,7 @@ body.rotated #content{padding:2cqh 3cqw 13cqh}
 #lapList div:last-child{border-bottom:none}
 #locLabel{position:absolute;left:calc(env(safe-area-inset-left,0px) + 20px);bottom:calc(env(safe-area-inset-bottom,0px) + 96px);font-size:15px;letter-spacing:.18em;text-shadow:0 2px 10px rgba(0,0,0,.6);display:flex;align-items:center;gap:8px;transition:opacity .6s}
 body.rotated #locLabel{left:20px;bottom:96px}
-#dots{display:flex;gap:5px}
+#dots{display:flex;gap:4px;align-items:center}
 #dots i{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.4)}
 #dots i.on{background:#fff;width:16px;border-radius:99px}
 #toolbar{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 18px);transform:translateX(-50%);display:flex;align-items:center;gap:4px;padding:8px;border-radius:99px;transition:transform .55s cubic-bezier(.22,1,.36,1),opacity .55s;z-index:20;max-width:96cqw}
@@ -320,7 +320,7 @@ body.night #content{filter:brightness(.86) sepia(.16)}
 #ampm{color:var(--accent)}
 #toolTitle{font-size:13px;letter-spacing:.18em;text-indent:.18em;opacity:.85}
 #locLabel{font-size:12px;letter-spacing:.16em;opacity:.85;z-index:6}
-#dots i{width:6px;height:6px;transition:width .4s cubic-bezier(.32,.72,0,1),background .4s}
+#dots i{width:5px;height:5px;flex:none;transition:width .4s cubic-bezier(.32,.72,0,1),background .4s}
 #dots i.on{width:18px;background:var(--accent)}
 /* matte flip cards */
 .flip{border-radius:34px;box-shadow:0 30px 70px rgba(0,0,0,.42)}
@@ -822,7 +822,15 @@ const BGS=[
  {name:"希臘・聖托里尼",url:"https://images.unsplash.com/photo-1613395877344-13d4a8e0d49e?q=80&w=1920&auto=format&fit=crop"},
  {name:"美國・大峽谷馬蹄灣",url:"https://images.unsplash.com/photo-1474044159687-1ee9f3a51722?q=80&w=1920&auto=format&fit=crop"},
  {name:"瑞士・馬特洪峰",url:"https://images.unsplash.com/photo-1589802829985-817e51171b92?q=80&w=1920&auto=format&fit=crop"},
- {name:"紐西蘭・米爾福德峽灣",url:"https://images.unsplash.com/photo-1469521669194-babb45599def?q=80&w=1920&auto=format&fit=crop"}
+ {name:"紐西蘭・米爾福德峽灣",url:"https://images.unsplash.com/photo-1469521669194-babb45599def?q=80&w=1920&auto=format&fit=crop"},
+ {name:"土耳其・卡帕多奇亞熱氣球",url:"https://images.unsplash.com/photo-1787055923493-492659dec9ce?q=80&w=1920&auto=format&fit=crop"},
+ {name:"法國・普羅旺斯薰衣草",url:"https://images.unsplash.com/photo-1499002238440-d264edd596ec?q=80&w=1920&auto=format&fit=crop"},
+ {name:"冰島・斯科加瀑布",url:"https://images.unsplash.com/photo-1629738309791-9c856e7cc3d5?q=80&w=1920&auto=format&fit=crop"},
+ {name:"馬爾地夫・環礁空拍",url:"https://images.unsplash.com/photo-1682543473721-85a558b12eb7?q=80&w=1920&auto=format&fit=crop"},
+ {name:"智利・百內國家公園",url:"https://images.unsplash.com/photo-1667759045629-e403dbdc2025?q=80&w=1920&auto=format&fit=crop"},
+ {name:"中國・萬里長城暮色",url:"https://images.unsplash.com/photo-1505763941729-634dfa346b1b?q=80&w=1920&auto=format&fit=crop"},
+ {name:"撒哈拉・沙丘落日",url:"https://images.unsplash.com/photo-1705974064873-176013cdf28a?q=80&w=1920&auto=format&fit=crop"},
+ {name:"日本・東京鐵塔夜景",url:"https://images.unsplash.com/photo-1678714365763-9fce11208a3c?q=80&w=1920&auto=format&fit=crop"}
 ];
 const DEFAULTS={h24:true,seconds:false,date:true,sound:false,theme:"liquid",bgInterval:20,bgRandom:false,dark:28,blur:0,autoHide:true,nightAuto:true,wake:false,fluid:false,digitScale:100,bgIndex:0};
 let S={...DEFAULTS};
@@ -2637,7 +2645,7 @@ setInterval(tickClock,250);
 
 
 /* ---------- auto-update check (iOS home-screen cache) ---------- */
-const APP_VERSION='2026-12-29.1';
+const APP_VERSION='2026-12-29.2';
 (function(){
   const FLAG='flipclock.updateReloadedFor';
   function flagGet(){try{return sessionStorage.getItem(FLAG);}catch(e){return null;}}
