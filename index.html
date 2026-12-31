@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="翻頁時鐘">
 <meta name="theme-color" content="#05080e">
-<meta name="app-version" content="2026-12-30.1">
+<meta name="app-version" content="2026-12-31.1">
 <meta http-equiv="Cache-Control" content="no-cache">
 <link rel="preconnect" href="https://m701.music.126.net" crossorigin>
 <link rel="preconnect" href="https://p1.music.126.net" crossorigin>
@@ -535,6 +535,15 @@ body.fluid .flip,body.fluid #npCover{box-shadow:0 8px 22px rgba(0,0,0,.35)}
 .flip.small{width:min(calc(17cqw*var(--dscale,1)),calc(26cqh*var(--dscale,1)),19cqw,30cqh)}
 .flip .half span,.flip .flap span{font-size:min(calc(36cqh*var(--dscale,1)),calc(25cqw*var(--dscale,1)),41cqh,28cqw)}
 .flip.small .half span,.flip.small .flap span{font-size:min(calc(16cqh*var(--dscale,1)),calc(11cqw*var(--dscale,1)),18cqh,12.5cqw)}
+/* landscape with seconds: HH+MM+SS must fit the row even at 130% digit
+   size (was 43+43+19cqw + gaps, pushing the seconds card off-screen) */
+#clockRow:has(#flipS:not(.hidden)){gap:min(1.8cqw,2.4cqh)}
+#clockRow:has(#flipS:not(.hidden)) .flip{width:min(calc(31cqw*var(--dscale,1)),calc(48cqh*var(--dscale,1)),34cqw,54cqh)}
+#clockRow:has(#flipS:not(.hidden)) .flip .half span,
+#clockRow:has(#flipS:not(.hidden)) .flip .flap span{font-size:min(calc(29cqh*var(--dscale,1)),calc(20cqw*var(--dscale,1)),32cqh,22cqw)}
+#clockRow:has(#flipS:not(.hidden)) .flip.small{width:min(calc(13.5cqw*var(--dscale,1)),calc(21cqh*var(--dscale,1)),15cqw,24cqh)}
+#clockRow:has(#flipS:not(.hidden)) .flip.small .half span,
+#clockRow:has(#flipS:not(.hidden)) .flip.small .flap span{font-size:min(calc(13cqh*var(--dscale,1)),calc(9cqw*var(--dscale,1)),14.5cqh,10cqw)}
 @container (orientation:portrait){
   .flip{width:min(calc(68cqw*var(--dscale,1)),calc(32cqh*var(--dscale,1)),88cqw,36cqh)}
   .flip .half span,.flip .flap span{font-size:min(calc(30cqh*var(--dscale,1)),calc(44cqw*var(--dscale,1)),34cqh,57cqw)}
@@ -563,6 +572,11 @@ body:has(#musicPill.mini.show:not(.ball)) #locLabel{bottom:calc(env(safe-area-in
 body.rotated:has(#musicPill.mini.show:not(.ball)) #locLabel{bottom:164px}
 body:has(#musicPill.show:not(.mini)) #locLabel{bottom:calc(env(safe-area-inset-bottom,0px) + 152px)}
 body.rotated:has(#musicPill.show:not(.mini)) #locLabel{bottom:152px}
+/* digit-size row: label above, slider row below (was squeezed into one line) */
+#settings .digit-row{flex-direction:column;align-items:stretch;gap:8px;padding-top:10px;padding-bottom:12px}
+#settings .digit-row>span:last-child{width:100%}
+#setDigitScale{flex:1;width:auto!important;min-width:0}
+#digitScaleReset{white-space:nowrap;flex:none}
 </style>
 </head>
 <body data-theme="liquid">
@@ -785,7 +799,7 @@ body.rotated:has(#musicPill.show:not(.mini)) #locLabel{bottom:152px}
     <div class="row"><span>24 小時制</span><label class="switch"><input type="checkbox" id="set24h"><i></i></label></div>
     <div class="row"><span>顯示秒數</span><label class="switch"><input type="checkbox" id="setSeconds"><i></i></label></div>
     <div class="row"><span>顯示日期</span><label class="switch"><input type="checkbox" id="setDate"><i></i></label></div>
-    <div class="row"><span>時鐘數字大小<small>雙擊滑桿重置為 100%</small></span><span style="display:flex;align-items:center;gap:8px"><input type="range" id="setDigitScale" min="70" max="130" step="1" style="width:110px"><span id="digitScaleVal" style="min-width:42px;text-align:right;font-variant-numeric:tabular-nums">100%</span><button class="pill glass" id="digitScaleReset" style="padding:6px 12px;font-size:13px">重置</button></span></div>
+    <div class="row digit-row"><span>時鐘數字大小<small>雙擊滑桿重置為 100%</small></span><span style="display:flex;align-items:center;gap:8px"><input type="range" id="setDigitScale" min="70" max="130" step="1" style="width:110px"><span id="digitScaleVal" style="min-width:42px;text-align:right;font-variant-numeric:tabular-nums">100%</span><button class="pill glass" id="digitScaleReset" style="padding:6px 12px;font-size:13px">重置</button></span></div>
     <div class="row"><span>翻頁聲</span><label class="switch"><input type="checkbox" id="setSound"><i></i></label></div>
     <h3>玻璃主題</h3>
     <div class="seg" id="themeSeg">
@@ -929,9 +943,10 @@ function showPhotoLayer(url){
 }
 function showBg(i){
   bgIdx=(i+BGS.length)%BGS.length;S.bgIndex=bgIdx;save();
-  $("#locName").textContent=BGS[bgIdx].name;
+  /* label switches together with the photo once it has loaded, not before
+     (first load showed the label over a black screen for seconds) */
   const myIdx=bgIdx,img=new Image();
-  img.onload=()=>{if(bgIdx===myIdx){bgShownIdx=myIdx;showPhotoLayer(BGS[myIdx].url);}};
+  img.onload=()=>{if(bgIdx===myIdx){bgShownIdx=myIdx;$("#locName").textContent=BGS[myIdx].name;showPhotoLayer(BGS[myIdx].url);}};
   img.onerror=()=>{ /* keep the previous photo and its label; bgIdx stays
                        advanced so the next step moves past the dead URL */
     if(bgIdx===myIdx&&bgShownIdx>=0&&bgShownIdx!==myIdx)
@@ -975,6 +990,8 @@ function toolButtons(list){
 }
 function setupTool(kind){
   cancelAnimationFrame(tool.raf);tool.kind=kind;tool.running=false;tool.laps=[];
+  $("#toolTime")._txt=null; /* stopwatch writes innerHTML directly; a stale
+    cached countdown string would skip the redraw after switching tools */
   $("#lapList").style.display="none";$("#lapList").innerHTML="";
   const presets=$("#presetRow");presets.innerHTML="";
   $("#progressWrap").style.display=kind==="stopwatch"?"none":"";
@@ -994,7 +1011,7 @@ function setupTool(kind){
       presets.appendChild(b);
     });
     const inp=document.createElement("input");inp.id="customMin";inp.type="number";inp.min="1";inp.max="999";inp.placeholder="自訂分";
-    inp.onchange=()=>{const v=Math.max(1,Math.min(999,+inp.value||0));if(v){tool.total=tool.remain=v*60*1000;tool.running=false;cancelAnimationFrame(tool.raf);$$("#presetRow .preset").forEach(x=>x.classList.remove("sel"));toolButtons([["開始",startCount,true],["重設",()=>setupTool("timer")]]);drawTool();poke();}};
+    inp.onchange=()=>{const raw=+inp.value;if(!raw||!isFinite(raw))return;const v=Math.max(1,Math.min(999,raw));if(v){tool.total=tool.remain=v*60*1000;tool.running=false;cancelAnimationFrame(tool.raf);$$("#presetRow .preset").forEach(x=>x.classList.remove("sel"));toolButtons([["開始",startCount,true],["重設",()=>setupTool("timer")]]);drawTool();poke();}};
     presets.appendChild(inp);
     toolButtons([["開始",startCount,true],["重設",()=>setupTool("timer")]]);
   }else{
@@ -2255,7 +2272,13 @@ bindToggle("#setWake","wake",applyWake);
 $("#flipS").classList.toggle("hidden",!S.seconds);
 $$("#themeSeg button").forEach(b=>{
   b.classList.toggle("sel",b.dataset.theme===S.theme);
-  b.onclick=()=>{S.theme=b.dataset.theme;document.body.dataset.theme=S.theme;
+  b.onclick=()=>{
+    S.theme=b.dataset.theme;document.body.dataset.theme=S.theme;save();
+    $$("#themeSeg button").forEach(x=>x.classList.toggle("sel",x===b));poke();
+  };
+});
+/* audio quality selector: bound at startup (was nested inside the theme
+   buttons' onclick, so it was dead until a theme was tapped first) */
 $$("#qualitySeg button").forEach(b=>{
   b.classList.toggle("sel",b.dataset.quality===NE.quality);
   b.onclick=()=>{
@@ -2265,9 +2288,6 @@ $$("#qualitySeg button").forEach(b=>{
     toast("音質："+NE_LEVEL_NAMES[NE.quality]+"優先（下一首生效）");
     poke();
   };
-});
-save();
-    $$("#themeSeg button").forEach(x=>x.classList.toggle("sel",x===b));poke();};
 });
 document.body.dataset.theme=S.theme;
 const intSel=$("#setBgInterval");intSel.value=String(S.bgInterval);
@@ -2342,6 +2362,7 @@ async function toggleLandscapeInner(){
     }
     applyRotation(); /* CSS-rotates when lock unavailable (e.g. iOS) */
     if(!locked&&window.innerWidth<=window.innerHeight)toast("已切換橫向");
+    else if(window.innerWidth>window.innerHeight)toast("已是橫向版面");
   }else{
     document.body.classList.remove("rotated");
     try{screen.orientation&&screen.orientation.unlock&&screen.orientation.unlock();}catch(e){}
@@ -2664,7 +2685,7 @@ setInterval(tickClock,250);
 
 
 /* ---------- auto-update check (iOS home-screen cache) ---------- */
-const APP_VERSION='2026-12-30.1';
+const APP_VERSION='2026-12-31.1';
 (function(){
   const FLAG='flipclock.updateReloadedFor';
   let lastCheck=0,pendingRemote='';
