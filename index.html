@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="翻頁時鐘">
 <meta name="theme-color" content="#05080e">
-<meta name="app-version" content="2026-12-31.1">
+<meta name="app-version" content="2027-01-01.1">
 <meta http-equiv="Cache-Control" content="no-cache">
 <link rel="preconnect" href="https://m701.music.126.net" crossorigin>
 <link rel="preconnect" href="https://p1.music.126.net" crossorigin>
@@ -84,7 +84,7 @@ body.rotated #content{padding:2cqh 3cqw 13cqh}
 .presets{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;align-items:center}
 .preset{padding:8px 16px;border-radius:99px;font-size:15px}
 .preset.sel{background:var(--accent);color:#111;font-weight:700}
-#customMin{width:74px;padding:8px 10px;border-radius:99px;border:1px solid var(--glass-border);background:rgba(0,0,0,.25);color:#fff;font-size:15px;text-align:center;outline:none}
+#customMin{width:98px;padding:8px 10px;border-radius:99px;border:1px solid var(--glass-border);background:rgba(0,0,0,.25);color:#fff;font-size:15px;text-align:center;outline:none}
 #lapList{max-height:22cqh;overflow-y:auto;width:min(70cqw,420px);border-radius:18px;padding:6px 18px;display:none;touch-action:pan-y}
 #lapList div{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.18);font-variant-numeric:tabular-nums;font-size:16px}
 #lapList div:last-child{border-bottom:none}
@@ -1135,10 +1135,12 @@ function closeMusic(){
   panel.classList.remove("open");panel.setAttribute("aria-hidden","true");
   /* audio element stays in DOM and merely becomes invisible,
      so playback continues while the clock is shown */
-  if(musicVisited)$("#musicPill").classList.add("show");
+  const _cur=(typeof NE!=="undefined")?NE.queue[NE.qIndex]:null;
+  if(musicVisited&&_cur)$("#musicPill").classList.add("show");
+  else $("#musicPill").classList.remove("show");
   $("#openMusic").setAttribute("aria-pressed","false");
   
-  if(musicVisited&&!musicHintShown){musicHintShown=true;toast("音樂會在背景繼續播放，點下方播放器回到音樂面板");}
+  if(musicVisited&&!musicHintShown&&_cur&&!neAudio.paused){musicHintShown=true;toast("音樂會在背景繼續播放，點下方播放器回到音樂面板");}
   poke();
 }
 $("#openMusic").onclick=openMusic;
@@ -1542,6 +1544,7 @@ async function neLoginSuccess(cookie){
   neShowView("main");
   neShowSub("home");
   if(await neLoadAccount())await neLoadPlaylists();
+  neRestoreQueue();
 }
 $("#neLogout").onclick=()=>{
   NE.cookie="";NE.uid=0;NE.playlists=[];NE.likedIds=new Set();
@@ -1682,6 +1685,7 @@ function neRenderTracks(){
   box.appendChild(frag);
 }
 async function neOpenPlaylist(pl){
+  searchSeq++; /* a slow pending search must not overwrite this playlist */
   NE.listCtx={kind:"playlist",id:pl.id,title:pl.name||"歌單",
     total:pl.trackCount||0,offset:0};
   NE.listTracks=[];
@@ -1734,12 +1738,13 @@ async function neSearch(){
   neShowSub("list");
   try{
     const body=neBody(await neApi("cloudsearch",{keywords:kw,type:1,limit:30,offset:0}));
-    if(mySeq!==searchSeq)return;
+    if(mySeq!==searchSeq||!NE.listCtx||NE.listCtx.kind!=="search")return;
     const songs=((body.result&&body.result.songs)||[]).map(neNormalizeTrack).filter(Boolean);
     NE.listTracks=songs;
     $("#neListSub").textContent=songs.length?("找到 "+songs.length+" 首"):"沒有找到相關歌曲";
     neRenderTracks();
   }catch(e){
+    if(mySeq!==searchSeq)return;
     if(neHandleAuthError(e))return;
     $("#neTracks").innerHTML="";
     $("#neListSub").textContent="";
@@ -1903,7 +1908,7 @@ async function nePlayIndex(index,autoplay){
   NE.qIndex=index;
   const track=NE.queue[index];
   neUpdatePlayerUI();
-  neSaveQueue();
+  neSaveQueue(0); /* new track starts at 0; audio.currentTime is still the old track's */
   neSyncPlayingRows();
   NE.lyrics=[];NE.lyricForId=0;NE.lyricIdx=-1;
   if(NE.sub==="lyric")neLoadLyrics(track);
@@ -2121,12 +2126,15 @@ function neSyncHeartsLight(){
     if(!heart.firstChild)heart.innerHTML=NE_ICONS.heart;
   }
 }
-function neSaveQueue(){
+function neSaveQueue(posOverride){
   if(!NE.queue.length)return;
   try{
+    /* keep a 500-track window around the current index so a track past
+       position 500 in a big playlist restores as itself, not as #500 */
+    const start=Math.max(0,Math.min(NE.qIndex-250,NE.queue.length-500));
     neStore.set(NE_LS.queue,JSON.stringify({
-      queue:NE.queue.slice(0,500),index:NE.qIndex,
-      pos:neAudio.currentTime||0
+      queue:NE.queue.slice(start,start+500),index:NE.qIndex-start,
+      pos:posOverride!==undefined?posOverride:(neAudio.currentTime||0)
     }));
   }catch(e){}
 }
@@ -2141,7 +2149,8 @@ function neRestoreQueue(){
         dt:isFinite(+t.dt)&&+t.dt>0?+t.dt:0}));
       if(!NE.queue.length)return;
       NE.qIndex=Math.min(Math.max(saved.index|0,0),NE.queue.length-1);
-      NE.restoredPos=isFinite(+saved.pos)&&+saved.pos>0?+saved.pos:0;
+      const _dur=NE.queue[NE.qIndex].dt/1000;
+      NE.restoredPos=(isFinite(+saved.pos)&&+saved.pos>0&&(!_dur||+saved.pos<_dur-3))?+saved.pos:0;
       neUpdatePlayerUI(); /* paused; user taps play to resume */
     }
   }catch(e){}
@@ -2685,7 +2694,7 @@ setInterval(tickClock,250);
 
 
 /* ---------- auto-update check (iOS home-screen cache) ---------- */
-const APP_VERSION='2026-12-31.1';
+const APP_VERSION='2027-01-01.1';
 (function(){
   const FLAG='flipclock.updateReloadedFor';
   let lastCheck=0,pendingRemote='';
